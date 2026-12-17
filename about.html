@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | StreamSmart</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+</head>
+
+<body>
+
+    <nav class="navbar scrolled">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-graduation-cap"></i> StreamSmart
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="quiz.html" class="nav-link">Career Quiz</a>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="explorer-header" style="text-align: center; background: var(--color-primary); color: white;">
+        <div class="container">
+            <h1 style="color: white;">Why We Built StreamSmart</h1>
+            <p>Empowering every student with honest, accessible guidance.</p>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container" style="max-width: 800px;">
+            <h2>The Problem We Saw</h2>
+            <p style="margin-top: 20px;">Every year, millions of Indian students finish Class 10 and 12. Most are
+                pressured into Science or Commerce without understanding their own natural strengths. Information about
+                government colleges and affordable career paths is scattered and confusing.</p>
+
+            <div style="margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: var(--shadow-sm);">
+                    <i class="fas fa-shield-alt fa-2x" style="color: var(--color-secondary); margin-bottom: 15px;"></i>
+                    <h4>Honest Advice</h4>
+                    <p>We don't sell courses. We provide unbiased data-driven guidance based on your personality.</p>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: var(--shadow-sm);">
+                    <i class="fas fa-hand-holding-heart fa-2x"
+                        style="color: var(--color-secondary); margin-bottom: 15px;"></i>
+                    <h4>Accessibility</h4>
+                    <p>High-quality career coaching is expensive. StreamSmart is and will always be 100% free for
+                        students.</p>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 60px; text-align: center; background: #0F2044; color: white; padding: 40px; border-radius: 20px;">
+                <h3 style="color: white;">"Our vision is an India where no student stays back because they didn't know
+                    the right path."</h3>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container footer-bottom" style="border: none;">
+            <p>&copy; 2026 StreamSmart. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 
+  STREAMSMART: MARG CHATBOT WIDGET SNIPPET
+  Paste this before </body> on every page. 
+-->
+    <div id="marg-chatbot-container">
+        <!-- Chat Bubble -->
+        <button id="chat-bubble" class="chat-bubble pulse" onclick="ChatBot.open()" aria-label="Open Career Chatbot">
+            🎓
+            <span id="chat-notification" class="notification-dot"></span>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="chat-window">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="header-left">
+                    <div class="bot-avatar-header">🎓</div>
+                    <div class="header-info">
+                        <span class="bot-name">Marg</span>
+                        <div class="status-wrapper">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Your Career Guide • Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button onclick="ChatBot.minimize()" title="Minimize">─</button>
+                    <button onclick="ChatBot.close()" title="Close">✕</button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div id="chat-body" class="chat-body">
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="typing-indicator">
+                    <div class="bot-avatar">🎓</div>
+                    <div class="typing-bubble">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <small style="font-size: 10px; color: #9ca3af; margin-bottom: 5px;">Marg is typing...</small>
+                </div>
+            </div>
+
+            <!-- Quick Actions Bar -->
+            <div class="quick-actions-bar">
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Which stream should I choose?')">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Streams</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('What degrees are available?')">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Degrees</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me entrance exams')">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Exams</span>
+                </button>
+                <button class="quick-action-btn"
+                    onclick="ChatBot.handleQuickReply('Tell me about government colleges')">
+                    <i class="fas fa-university"></i>
+                    <span>Colleges</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me scholarships')">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span>Scholarships</span>
+                </button>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="chat-input"
+                    placeholder="Ask me about JEE, NEET, CA, or Streams..." maxlength="400">
+                <button id="chat-send" class="chat-send-btn" onclick="ChatBot.sendFromInput()" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/animations.js"></script>
+    <script src="js/chatbot-knowledge.js"></script>
+    <script src="js/chatbot.js"></script>
+</body>
+
+</html>

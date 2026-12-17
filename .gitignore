@@ -1,0 +1,28 @@
+# Root Gitignore
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.iml
+*.iws
+*.ipr
+
+# Build
+node_modules/
+backend/target/
+frontend/node_modules/
+dist/
+build/
+
+# Data and Logs
+backend/data/
+*.log
+backend/backend_log*.txt
+.env
+frontend/.env
+**/__pycache__/
+
+# OS junk
+.DS_Store
+Thumbs.db

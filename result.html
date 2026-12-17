@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Quiz Results | StreamSmart</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- AOS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/result.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+</head>
+
+<body>
+
+    <nav class="navbar scrolled">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-graduation-cap"></i> StreamSmart
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="quiz.html" class="nav-link">Career Quiz</a>
+                <a href="degrees.html" class="nav-link">Explore Degrees</a>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <header class="result-header">
+        <div class="container">
+            <h1>Discovery Complete!</h1>
+            <p>Based on your interests and strengths, here is your path.</p>
+        </div>
+    </header>
+
+    <section class="reveal-section">
+        <div class="result-card" data-aos="zoom-in">
+            <div class="match-circle">
+                <span id="match-percent" class="match-percent">--%</span>
+                <span class="match-label">Match</span>
+            </div>
+            <p>Your Recommended Stream is</p>
+            <h2 id="stream-name" class="recommended-stream">Loading...</h2>
+            
+            <!-- Smart ML Insights Box -->
+            <div id="ml-insight-box" class="ml-insight-box" style="display: none; margin: 20px 0; padding: 15px; background: #eff6ff; border-radius: 12px; border: 1px dashed #3b82f6;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <i class="fas fa-robot" style="color: #3b82f6;"></i>
+                    <span style="font-weight: 700; color: #1e3a8a; font-size: 14px;">Smart ML Prediction</span>
+                </div>
+                <p id="ml-career-label" style="font-size: 13px; color: #1e40af; margin-bottom: 5px;">Our Scikit-learn model identifies your ideal career path as:</p>
+                <div id="ml-career" style="color: #1d4ed8; font-size: 18px; font-weight: 800; margin: 5px 0;">--</div>
+                <div style="font-size: 11px; color: #60a5fa; font-style: italic;">Powered by Random Forest Classifier</div>
+            </div>
+
+            <p id="stream-description">You have a strong affinity for logical reasoning, investigation, and
+                understanding the core principles of the world.</p>
+            <div style="margin-top: 30px;">
+                <a href="#path-details" class="btn btn-register btn-large">See My Full Career Path</a>
+            </div>
+        </div>
+
+    </section>
+
+    <section id="path-details" class="breakdown-section">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: var(--spacing-lg);">Stream Breakdown</h2>
+            <div class="score-bars" style="max-width: 800px; margin: 0 auto;">
+
+                <div class="score-bar-container">
+                    <div class="score-bar-header">
+                        <span>Science</span>
+                        <span id="val-science">0%</span>
+                    </div>
+                    <div class="score-bar-bg">
+                        <div id="bar-science" class="score-bar-fill fill-science"></div>
+                    </div>
+                </div>
+
+                <div class="score-bar-container">
+                    <div class="score-bar-header">
+                        <span>Commerce</span>
+                        <span id="val-commerce">0%</span>
+                    </div>
+                    <div class="score-bar-bg">
+                        <div id="bar-commerce" class="score-bar-fill fill-commerce"></div>
+                    </div>
+                </div>
+
+                <div class="score-bar-container">
+                    <div class="score-bar-header">
+                        <span>Arts & Humanities</span>
+                        <span id="val-arts">0%</span>
+                    </div>
+                    <div class="score-bar-bg">
+                        <div id="bar-arts" class="score-bar-fill fill-arts"></div>
+                    </div>
+                </div>
+
+                <p style="text-align: center; font-size: 14px; margin-top: 20px; color: var(--color-text-light);">
+                    Note: You can still choose any stream. This is guidance based on your quiz answers.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: white;">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: var(--spacing-lg);">Degrees You Should Explore</h2>
+            <div id="degree-grid" class="degree-grid">
+                <!-- Degrees will be injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: #fdfdfd; border-top: 1px solid #f1f5f9;">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 30px;">Top Colleges for Your Recommended Stream</h2>
+            <div id="result-college-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                <!-- Colleges injected here -->
+            </div>
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="colleges.html" class="btn" style="color: #1a3c6e; font-weight: 700;">View Full College
+                    Directory →</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: #f8fafc; text-align: center;">
+        <div class="container">
+            <h2>Take the Next Step</h2>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+                <button id="btn-save-result" class="btn btn-login btn-large">Save My Result</button>
+                <button id="btn-share-whatsapp" class="btn btn-register btn-large">Share with Parents <i
+                        class="fab fa-whatsapp"></i></button>
+                <a href="quiz.html" class="btn btn-white-outline btn-large"
+                    style="color: var(--color-primary); border-color: var(--color-primary);">Retake Quiz</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container footer-bottom" style="border: none;">
+            <p>&copy; 2026 StreamSmart. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/colleges-data.js"></script>
+    <script src="data/degrees.js"></script>
+    <script src="js/result.js"></script>
+    <script>
+        // Temporary patch to result.js to show colleges
+        document.addEventListener('DOMContentLoaded', () => {
+            const result = JSON.parse(localStorage.getItem('cp_quiz_result'));
+            if (result) {
+                // Find top stream
+                const streams = [
+                    { name: 'Science', score: result.science },
+                    { name: 'Commerce', score: result.commerce },
+                    { name: 'Arts', score: result.arts }
+                ];
+                streams.sort((a, b) => b.score - a.score);
+                const stream = streams[0].name;
+
+                // Map stream to course keys
+                let courses = ['B.Tech', 'MBBS', 'B.Sc CS'];
+                if (stream === 'Commerce') courses = ['B.Com', 'BBA'];
+                if (stream === 'Arts' || stream === 'Arts & Humanities') courses = ['B.A.', 'Law'];
+
+                const matchingColleges = COLLEGES_DATA.filter(c => courses.includes(c.course));
+                const displayColleges = matchingColleges.slice(0, 5);
+
+                const grid = document.getElementById('result-college-grid');
+                if (grid) {
+                    grid.innerHTML = displayColleges.map(c => `
+                        <div style="padding: 20px; border: 1px solid #e5e7eb; border-radius: 16px; background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <span style="font-size: 10px; font-weight: 800; color: ${c.isGovernment ? '#1a3c6e' : '#f26b38'}">${c.type.toUpperCase()}</span>
+                                <span style="font-size: 11px; color: #64748b;">NIRF #${c.nirf}</span>
+                            </div>
+                            <h4 style="font-size: 16px; color: #1a3c6e; margin-bottom: 5px;">${c.name}</h4>
+                            <p style="font-size: 13px; color: #64748b;">📍 ${c.location}</p>
+                            <p style="font-size: 18px; font-weight: 800; margin-top: 15px; color: ${c.isGovernment ? '#10b981' : '#f26b38'}">₹${c.fees_annual.toLocaleString()}/yr</p>
+                            <a href="colleges.html?course=${encodeURIComponent(c.course)}" style="display:block; margin-top:15px; font-weight:700; color:#1a3c6e; font-size:13px;">View Details →</a>
+                        </div>
+                    `).join('');
+                }
+            }
+        });
+    </script>
+    <script>
+        AOS.init();
+    </script>
+
+    <!-- 
+  STREAMSMART: MARG CHATBOT WIDGET SNIPPET
+  Paste this before </body> on every page. 
+-->
+    <div id="marg-chatbot-container">
+        <!-- Chat Bubble -->
+        <button id="chat-bubble" class="chat-bubble pulse" onclick="ChatBot.open()" aria-label="Open Career Chatbot">
+            🎓
+            <span id="chat-notification" class="notification-dot"></span>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="chat-window">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="header-left">
+                    <div class="bot-avatar-header">🎓</div>
+                    <div class="header-info">
+                        <span class="bot-name">Marg</span>
+                        <div class="status-wrapper">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Your Career Guide • Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button onclick="ChatBot.minimize()" title="Minimize">─</button>
+                    <button onclick="ChatBot.close()" title="Close">✕</button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div id="chat-body" class="chat-body">
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="typing-indicator">
+                    <div class="bot-avatar">🎓</div>
+                    <div class="typing-bubble">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <small style="font-size: 10px; color: #9ca3af; margin-bottom: 5px;">Marg is typing...</small>
+                </div>
+            </div>
+
+            <!-- Quick Actions Bar -->
+            <div class="quick-actions-bar">
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Which stream should I choose?')">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Streams</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('What degrees are available?')">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Degrees</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me entrance exams')">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Exams</span>
+                </button>
+                <button class="quick-action-btn"
+                    onclick="ChatBot.handleQuickReply('Tell me about government colleges')">
+                    <i class="fas fa-university"></i>
+                    <span>Colleges</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me scholarships')">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span>Scholarships</span>
+                </button>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="chat-input"
+                    placeholder="Ask me about JEE, NEET, CA, or Streams..." maxlength="400">
+                <button id="chat-send" class="chat-send-btn" onclick="ChatBot.sendFromInput()" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/animations.js"></script>
+    <script src="js/chatbot-knowledge.js"></script>
+    <script src="js/chatbot.js"></script>
+</body>
+
+</html>

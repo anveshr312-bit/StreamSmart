@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | StreamSmart</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <style>
+        .admin-sidebar {
+            background: #1e293b;
+            color: white;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            padding: 20px;
+        }
+
+        .admin-nav-item {
+            padding: 12px 15px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .admin-nav-item:hover,
+        .admin-nav-item.active {
+            background: #334155;
+            color: white;
+        }
+
+        .admin-content {
+            padding: 40px;
+            background: #f8fafc;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .admin-table th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+    </style>
+    <link rel="stylesheet" href="css/chatbot.css">
+</head>
+
+<body style="background: white;">
+
+    <div class="dashboard-layout" style="grid-template-columns: 260px 1fr;">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <h2 style="color: white; margin-bottom: 30px;"><i class="fas fa-shield-alt"></i> StreamSmart Admin</h2>
+            <nav>
+                <div class="admin-nav-item active" onclick="switchTab('overview')">
+                    <i class="fas fa-chart-line"></i> Overview
+                </div>
+                <div class="admin-nav-item" onclick="switchTab('users')">
+                    <i class="fas fa-users"></i> Manage Users
+                </div>
+                <div class="admin-nav-item" onclick="switchTab('colleges')">
+                    <i class="fas fa-university"></i> Colleges
+                </div>
+                <div class="admin-nav-item" onclick="switchTab('exams')">
+                    <i class="fas fa-edit"></i> Entrance Exams
+                </div>
+                <div class="admin-nav-item" onclick="switchTab('scholarships')">
+                    <i class="fas fa-hand-holding-usd"></i> Scholarships
+                </div>
+                <div class="admin-nav-item" style="margin-top: 50px; color: #f87171;" onclick="api.logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-content">
+            <div id="overview-tab">
+                <div class="dashboard-header">
+                    <h2>Platform Overview</h2>
+                    <p>Real-time statistics and system status.</p>
+                </div>
+
+                <div class="stats-grid" style="margin-top: 30px;">
+                    <div class="stat-card">
+                        <p style="color: var(--color-text-light);">Total Users</p>
+                        <h2 id="total-users">1,248</h2>
+                    </div>
+                    <div class="stat-card">
+                        <p style="color: var(--color-text-light);">Quizzes Taken</p>
+                        <h2 id="total-quizzes">3,892</h2>
+                    </div>
+                    <div class="stat-card">
+                        <p style="color: var(--color-text-light);">Active Colleges</p>
+                        <h2 id="total-colleges">500+</h2>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 50px;">Recent Registrations</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-rows">
+                        <!-- Sample data -->
+                        <tr>
+                            <td>Rahul Sharma</td>
+                            <td>rahul@example.com</td>
+                            <td>Class 12</td>
+                            <td><span class="badge badge-success">Active</span></td>
+                            <td>2 hours ago</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Tab switching logic
+        function switchTab(tab) {
+            document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            // Logic to load specific tab content would go here
+            console.log('Switched to:', tab);
+        }
+
+        // Authentication check
+        window.onload = () => {
+            const user = JSON.parse(localStorage.getItem('cp_user'));
+            if (!user || user.role !== 'ADMIN') {
+                // For demo purposes, we'll allow access but show warning
+                console.warn('Unauthorized access. Admin role required.');
+            }
+        };
+    </script>
+    
+<!-- 
+  STREAMSMART: MARG CHATBOT WIDGET SNIPPET
+  Paste this before </body> on every page. 
+-->
+<div id="marg-chatbot-container">
+    <!-- Chat Bubble -->
+    <button id="chat-bubble" class="chat-bubble pulse" onclick="ChatBot.open()" aria-label="Open Career Chatbot">
+        🎓
+        <span id="chat-notification" class="notification-dot"></span>
+    </button>
+
+    <!-- Chat Window -->
+    <div id="chat-window" class="chat-window">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="header-left">
+                <div class="bot-avatar-header">🎓</div>
+                <div class="header-info">
+                    <span class="bot-name">Marg</span>
+                    <div class="status-wrapper">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Your Career Guide • Online</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button onclick="ChatBot.minimize()" title="Minimize">─</button>
+                <button onclick="ChatBot.close()" title="Close">✕</button>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div id="chat-body" class="chat-body">
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="typing-indicator">
+                <div class="bot-avatar">🎓</div>
+                <div class="typing-bubble">
+                    <span></span><span></span><span></span>
+                </div>
+                <small style="font-size: 10px; color: #9ca3af; margin-bottom: 5px;">Marg is typing...</small>
+            </div>
+        </div>
+
+        <!-- Quick Actions Bar -->
+        <div class="quick-actions-bar">
+            <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Which stream should I choose?')">
+                <i class="fas fa-bullseye"></i>
+                <span>Streams</span>
+            </button>
+            <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('What degrees are available?')">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Degrees</span>
+            </button>
+            <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me entrance exams')">
+                <i class="fas fa-file-alt"></i>
+                <span>Exams</span>
+            </button>
+            <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Tell me about government colleges')">
+                <i class="fas fa-university"></i>
+                <span>Colleges</span>
+            </button>
+            <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me scholarships')">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>Scholarships</span>
+            </button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input-area">
+            <input type="text" id="chat-input" class="chat-input"
+                placeholder="Ask me about JEE, NEET, CA, or Streams..." maxlength="400">
+            <button id="chat-send" class="chat-send-btn" onclick="ChatBot.sendFromInput()" disabled>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/chatbot-knowledge.js"></script>
+<script src="js/chatbot.js"></script>
+</body>
+
+</html>
+

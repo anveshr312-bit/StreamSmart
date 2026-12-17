@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamSmart | Personalized Career Guidance for Students</title>
+    <meta name="description"
+        content="A free, personalized career guidance platform for students after Class 10 and 12 in India. Explore streams, degrees, and colleges.">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+
+    <style>
+        /* Modern Startup Hero Base */
+        .hero-modern {
+            position: relative;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+
+        .hero-modern .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #ff7a3d, #ffcf87, #ff7a3d);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: moveGradient 3s linear infinite;
+            font-weight: 800;
+        }
+
+        @keyframes moveGradient {
+            0% {
+                background-position: 0% center;
+            }
+
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        .hero-content-modern h1 {
+            font-size: clamp(40px, 6vw, 64px);
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-content-modern p {
+            font-size: 19px;
+            color: #94a3b8;
+            margin-bottom: 45px;
+            max-width: 560px;
+            line-height: 1.6;
+        }
+
+        /* Glass Cards Base Styles */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Animations Utilities */
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .animate-slide-up {
+            opacity: 0;
+            animation: slideUp 0.8s ease-out forwards;
+        }
+
+        .animate-float-in {
+            animation: floatIn 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.6s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 991px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-content-modern p {
+                margin: 0 auto 40px;
+            }
+
+            .hero-btns-modern {
+                justify-content: center;
+            }
+
+            .hero-trust {
+                justify-content: center;
+            }
+
+            .hero-visual-modern {
+                height: 400px;
+                margin-top: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-graduation-cap"></i> StreamSmart
+            </a>
+
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="quiz.html" class="nav-link">Career Quiz</a>
+                <a href="degrees.html" class="nav-link">Explore Degrees</a>
+                <a href="roadmap.html" class="nav-link">Career Paths</a>
+                <a href="colleges.html" class="nav-link">Colleges</a>
+                <a href="compare.html" class="nav-link">Compare</a>
+            </div>
+
+            <div class="nav-auth">
+                <a href="login.html" class="btn btn-login">Login</a>
+                <a href="register.html" class="btn btn-register">Register</a>
+            </div>
+
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MODERN STARTUP HERO SECTION -->
+    <section class="hero-modern" id="home">
+        <!-- Decorative Background Elements -->
+        <div class="hero-bg-grid"></div>
+        <div class="glow-shape glow-1"></div>
+        <div class="glow-shape glow-2"></div>
+        <div class="glow-shape glow-3"></div>
+
+        <!-- Floating Modern Shapes -->
+        <div class="floating-elements">
+            <div class="shape s1"><i class="fas fa-plus"></i></div>
+            <div class="shape s2"></div>
+            <div class="shape s3"><i class="fas fa-circle"></i></div>
+            <div class="shape s4"></div>
+            <div class="shape s5"></div>
+        </div>
+
+        <div class="container hero-grid">
+            <div class="hero-content-modern">
+                <div class="badge-modern animate-fade-in">✨ Future-Proof Your Career</div>
+                <h1 class="animate-slide-up">Your Future Isn’t a Stream.<br><span class="text-gradient">It’s a
+                        Direction.</span></h1>
+                <p class="animate-slide-up delay-1">Free personalized career guidance for students after Class 10 and
+                    12. Join 50,000+ students making smarter choices.</p>
+
+                <div class="hero-btns-modern animate-slide-up delay-2">
+                    <a href="quiz.html" class="btn-primary-modern">Start Career Quiz</a>
+                    <a href="degrees.html" class="btn-secondary-modern">Explore Degrees</a>
+                </div>
+
+                <div class="hero-trust animate-fade-in delay-3">
+                    <div class="trust-item"><i class="fas fa-check-circle"></i> 100% Free</div>
+                    <div class="trust-item"><i class="fas fa-check-circle"></i> No Login Required</div>
+                    <div class="trust-item"><i class="fas fa-check-circle"></i> AI-Powered Insights</div>
+                </div>
+            </div>
+
+            <div class="hero-visual-modern animate-float-in">
+                <!-- Glassmorphism Cards -->
+                <div class="glass-card card-eng">
+                    <div class="glass-icon">⚙️</div>
+                    <div class="glass-content">
+                        <span>Engineering</span>
+                        <div class="glass-progress" style="width: 85%"></div>
+                    </div>
+                </div>
+                <div class="glass-card card-des">
+                    <div class="glass-icon">🎨</div>
+                    <div class="glass-content">
+                        <span>Design</span>
+                        <div class="glass-progress" style="width: 70%"></div>
+                    </div>
+                </div>
+                <div class="glass-card card-med">
+                    <div class="glass-icon">🩺</div>
+                    <div class="glass-content">
+                        <span>Medical</span>
+                        <div class="glass-progress" style="width: 60%"></div>
+                    </div>
+                </div>
+                <div class="glass-card card-biz">
+                    <div class="glass-icon">📊</div>
+                    <div class="glass-content">
+                        <span>Business</span>
+                        <div class="glass-progress" style="width: 75%"></div>
+                    </div>
+                </div>
+
+                <!-- Center Decoration -->
+                <div class="visual-center">
+                    <div class="pulse-ring"></div>
+                    <div class="center-icon">🚀</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Down Indicator -->
+        <div class="scroll-indicator animate-fade-in delay-3">
+            <div class="mouse">
+                <div class="wheel"></div>
+            </div>
+            <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px;">Scroll</span>
+        </div>
+
+
+    </section>
+
+    <!-- PROBLEM STATEMENT REBUILT -->
+    <section class="problem-section">
+        <div class="container">
+            <span class="section-label">REAL STUDENT STRUGGLES</span>
+            <h2 class="section-title">Sound familiar?</h2>
+            <p class="section-subtitle">These are real questions Indian students ask every day.</p>
+
+            <div class="pain-grid">
+                <!-- Card 1 -->
+                <div class="pain-card">
+                    <div class="pain-card-header">
+                        <span class="pain-emoji">😕</span>
+                        <span class="pain-tag">Stream Confusion</span>
+                    </div>
+                    <p class="pain-quote">"I don't know which stream to choose after Class 10 and everyone around me is
+                        giving different advice."</p>
+                    <p class="pain-micro">Felt by 8 in 10 Class 10 students</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="pain-card">
+                    <div class="pain-card-header">
+                        <span class="pain-emoji">🤔</span>
+                        <span class="pain-tag">Degree Value</span>
+                    </div>
+                    <p class="pain-quote">"Everyone says do a skill course — is a 3-year degree even worth it anymore?"
+                    </p>
+                    <p class="pain-micro">Asked by 6 in 10 students from small towns</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="pain-card">
+                    <div class="pain-card-header">
+                        <span class="pain-emoji">😰</span>
+                        <span class="pain-tag">Career Clarity</span>
+                    </div>
+                    <p class="pain-quote">"I don't know what careers come from Arts or Commerce. Only Science has clear
+                        jobs."</p>
+                    <p class="pain-micro">Common among 70% of Class 12 students</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="pain-card">
+                    <div class="pain-card-header">
+                        <span class="pain-emoji">😶</span>
+                        <span class="pain-tag">Family Pressure</span>
+                    </div>
+                    <p class="pain-quote">"My parents want me to earn fast, but I want to study and build a real
+                        career."</p>
+                    <p class="pain-micro">A challenge for 5 in 10 Indian students</p>
+                </div>
+            </div>
+
+            <div class="solution-strip">
+                <div class="solution-left">
+                    <span class="solution-label-small">THE SOLUTION</span>
+                    <p class="solution-text">StreamSmart gives you free, personalized guidance so you never choose
+                        blindly.</p>
+                </div>
+                <a href="quiz.html" class="solution-btn">Get Free Guidance →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS REBUILT -->
+    <section class="how-it-works-section">
+        <div class="container">
+            <span class="section-label">THE PROCESS</span>
+            <h2 class="section-title">How It Works — 3 Simple Steps</h2>
+            <p class="section-subtitle">From confused to confident in under 5 minutes.</p>
+
+            <div class="steps-row">
+                <!-- Step 1 -->
+                <div class="step-card">
+                    <div class="step-top">
+                        <div class="step-number">1</div>
+                        <div class="step-icon-circle">🎯</div>
+                    </div>
+                    <h3 class="step-title">Take the Career Quiz</h3>
+                    <p class="step-desc">Answer 12 interest-based questions about what you enjoy, what excites you, and
+                        how you think. No marks needed — just honest answers.</p>
+                    <div class="step-pill">⏱ Takes only 5 minutes</div>
+                </div>
+
+                <div class="step-arrow">→</div>
+
+                <!-- Step 2 -->
+                <div class="step-card">
+                    <div class="step-top">
+                        <div class="step-number">2</div>
+                        <div class="step-icon-circle">📊</div>
+                    </div>
+                    <h3 class="step-title">Get Your Stream Match</h3>
+                    <p class="step-desc">See a match percentage for Science, Commerce and Arts based on your answers. We
+                        recommend the stream that fits your interests best.</p>
+                    <div class="step-pill">✓ Fully personalized result</div>
+                </div>
+
+                <div class="step-arrow">→</div>
+
+                <!-- Step 3 -->
+                <div class="step-card">
+                    <div class="step-top">
+                        <div class="step-number">3</div>
+                        <div class="step-icon-circle">🗺️</div>
+                    </div>
+                    <h3 class="step-title">Explore Your Future</h3>
+                    <p class="step-desc">Browse degrees, career roadmaps, salary ranges, entrance exams and 500+
+                        government colleges matched to your recommended stream.</p>
+                    <div class="step-pill">🏫 500+ colleges listed</div>
+                </div>
+            </div>
+
+            <div class="cta-wrapper">
+                <a href="quiz.html" class="cta-btn-large">Start Your Career Quiz — It's Free <i
+                        class="fas fa-arrow-right"></i></a>
+                <span class="cta-trust-text">Free for all students · No account needed</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <section class="stats-strip">
+        <div class="container stats-grid">
+            <div class="stat-item">
+                <h2 class="counter" data-target="30">0</h2><span>+</span>
+                <p>Degrees</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="3">0</h2><span>+</span>
+                <p>Streams</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="50">0</h2><span>+</span>
+                <p>Career Paths</p>
+            </div>
+            <div class="stat-item">
+                <h2 class="counter" data-target="100">0</h2><span>%</span>
+                <p>Free</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div class="footer-about">
+                <div class="logo"><i class="fas fa-graduation-cap"></i> StreamSmart</div>
+                <p>Helping Indian students make better career choices through data-driven guidance and honest advice.
+                </p>
+            </div>
+            <div>
+                <h4 class="footer-heading">Quick Links</h4>
+                <div class="footer-links">
+                    <a href="index.html" class="footer-link">Home</a>
+                    <a href="quiz.html" class="footer-link">Career Quiz</a>
+                    <a href="degrees.html" class="footer-link">Explore Degrees</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="footer-heading">Resources</h4>
+                <div class="footer-links">
+                    <a href="roadmap.html" class="footer-link">Career Roadmaps</a>
+                    <a href="compare.html" class="footer-link">Skill vs Degree</a>
+                    <a href="colleges.html" class="footer-link">Govt Colleges</a>
+                </div>
+            </div>
+            <div>
+                <h4 class="footer-heading">Contact</h4>
+                <div class="footer-links">
+                    <a href="mailto:info@streamsmart.in" class="footer-link">info@streamsmart.in</a>
+                    <a href="#" class="footer-link">+91 98765 43210</a>
+                </div>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 StreamSmart. All rights reserved.</p>
+            <p>Disclaimer: This is a guidance platform. Final decisions should be discussed with parents and teachers.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+    <script src="js/hero-effects.js"></script>
+
+    <!-- 
+  STREAMSMART: MARG CHATBOT WIDGET SNIPPET
+  Paste this before </body> on every page. 
+-->
+    <div id="marg-chatbot-container">
+        <!-- Chat Bubble -->
+        <button id="chat-bubble" class="chat-bubble pulse" onclick="ChatBot.open()" aria-label="Open Career Chatbot">
+            🎓
+            <span id="chat-notification" class="notification-dot"></span>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="chat-window">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="header-left">
+                    <div class="bot-avatar-header">🎓</div>
+                    <div class="header-info">
+                        <span class="bot-name">Marg</span>
+                        <div class="status-wrapper">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Your Career Guide • Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button onclick="ChatBot.minimize()" title="Minimize">─</button>
+                    <button onclick="ChatBot.close()" title="Close">✕</button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div id="chat-body" class="chat-body">
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="typing-indicator">
+                    <div class="bot-avatar">🎓</div>
+                    <div class="typing-bubble">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <small style="font-size: 10px; color: #9ca3af; margin-bottom: 5px;">Marg is typing...</small>
+                </div>
+            </div>
+
+            <!-- Quick Actions Bar -->
+            <div class="quick-actions-bar">
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Which stream should I choose?')">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Streams</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('What degrees are available?')">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Degrees</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me entrance exams')">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Exams</span>
+                </button>
+                <button class="quick-action-btn"
+                    onclick="ChatBot.handleQuickReply('Tell me about government colleges')">
+                    <i class="fas fa-university"></i>
+                    <span>Colleges</span>
+                </button>
+                <button class="quick-action-btn" onclick="ChatBot.handleQuickReply('Show me scholarships')">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span>Scholarships</span>
+                </button>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="chat-input"
+                    placeholder="Ask me about JEE, NEET, CA, or Streams..." maxlength="400">
+                <button id="chat-send" class="chat-send-btn" onclick="ChatBot.sendFromInput()" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/animations.js"></script>
+    <script src="js/chatbot-knowledge.js"></script>
+    <script src="js/chatbot.js"></script>
+</body>
+
+</html>

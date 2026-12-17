@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/*
+ * Color Palette Design (2 Mood + 1 Accent):
+ * MOOD: Color 1 (#F7F8FC Warm Alabaster) + Color 2 (#131D47 Deep Scholarly Indigo)
+ * ACCENT: Color 3 (#FF5A36 Electric Coral-Vermilion) — <15% usage (CTAs, active badges, key highlights)
+ */
+:root {
+  --color-1-mood: #F7F8FC;
+  --color-2-mood: #131D47;
+  --color-3-accent-personality: #FF5A36;
+
+  --surface-card: #FFFFFF;
+  --surface-muted: #EEF1F8;
+  --text-primary: #131D47;
+  --text-secondary: #475569;
+  --border-subtle: rgba(19, 29, 71, 0.1);
+}
+
+[data-theme="dark"] {
+  --color-1-mood: #0B1120;
+  --color-2-mood: #E2E8F0;
+  --color-3-accent-personality: #FF5A36;
+
+  --surface-card: #131C31;
+  --surface-muted: #1B2742;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --border-subtle: rgba(226, 232, 240, 0.12);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-1-mood);
+  color: var(--text-primary);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-serif-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.bg-mood-1 {
+  background-color: var(--color-1-mood);
+}
+
+.bg-mood-2 {
+  background-color: #131D47;
+  color: #F7F8FC;
+}
+
+.bg-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.bg-muted-surface {
+  background-color: var(--surface-muted);
+}
+
+.text-mood-2 {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.btn-accent {
+  background-color: var(--color-3-accent-personality);
+  color: #FFFFFF;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-accent:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.text-accent {
+  color: var(--color-3-accent-personality);
+}
+
+.border-accent {
+  border-color: var(--color-3-accent-personality);
+}
+
+.bg-accent-soft {
+  background-color: rgba(255, 90, 54, 0.1);
+  color: var(--color-3-accent-personality);
+}
