@@ -1,118 +1,197 @@
-import { Download, History, Sparkles, User as UserIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Download, GraduationCap, Map, Plus } from 'lucide-react';
+import { CircularProgress } from '../components/CircularProgress';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../lib/api';
-import type { QuizResult } from '../types/api';
+import { downloadCareerGuidePdf } from '../lib/pdfGuide';
+
+const CLASS_LABEL: Record<string, string> = {
+  CLASS_10: 'Class 10th Student',
+  CLASS_12: 'Class 12th Student',
+  PASSED: 'Class 12th Passed',
+};
 
 export function DashboardPage() {
-  const { user, loading } = useAuth();
-  const [history, setHistory] = useState<QuizResult[]>([]);
-  const [fetching, setFetching] = useState(true);
-  const [pdfMsg, setPdfMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!user) return;
-    api
-      .getQuizHistory()
-      .then(setHistory)
-      .catch(() => setHistory([]))
-      .finally(() => setFetching(false));
-  }, [user]);
-
-  if (loading) {
-    return <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-secondary">Loading...</div>;
-  }
+  const { user, quizHistory } = useAuth();
 
   if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  const handleDownload = async () => {
-    setPdfMsg(null);
-    try {
-      await api.downloadCareerGuidePdf();
-    } catch (err) {
-      setPdfMsg(err instanceof Error ? err.message : 'PDF download failed');
-    }
-  };
-
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="bg-mood-2 flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6 sm:p-8">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF5A36] text-white">
-            <UserIcon className="h-7 w-7" />
-          </div>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-300">
-              {user.currentClass.replace('_', ' ')} Student
-            </p>
-            <h1 className="text-2xl font-extrabold text-white">{user.fullName}</h1>
-            <p className="text-xs text-slate-300">{user.email}</p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Link to="/quiz" className="btn-accent inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold">
-            <Sparkles className="h-4 w-4" />
-            New Assessment
+    return (
+      <div className="max-w-xl mx-auto ss-panel p-8 sm:p-10 text-center space-y-5">
+        <h1 className="font-display text-3xl font-bold" style={{ color: 'var(--primary)' }}>
+          Sign in to View Your Dashboard
+        </h1>
+        <p className="text-sm sm:text-base" style={{ color: 'var(--text-muted)' }}>
+          Your saved career assessments, profile details, and downloadable PDF guides appear here once signed in.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link to="/login" className="ss-btn-primary px-6 py-3 text-sm">
+            Sign in
           </Link>
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
-          >
-            <Download className="h-4 w-4" />
-            PDF Guide
-          </button>
+          <Link to="/register" className="ss-btn-ghost px-6 py-3 text-sm">
+            Register
+          </Link>
         </div>
       </div>
+    );
+  }
 
-      {pdfMsg && <p className="mt-3 text-xs font-semibold text-accent">{pdfMsg}</p>}
+  const latest = quizHistory[0] || null;
 
-      <div className="mt-10">
-        <h2 className="flex items-center gap-2 text-xl font-extrabold text-mood-2">
-          <History className="h-5 w-5 text-accent" />
-          Saved Quiz History
-        </h2>
+  return (
+    <div className="space-y-8">
+      {/* Top Personalized Greeting & Actions */}
+      <section className="ss-panel p-7 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+            {CLASS_LABEL[user.currentClass] || user.currentClass} · {user.email}
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold" style={{ color: 'var(--text)' }}>
+            Welcome back, <span style={{ color: 'var(--primary)' }}>{user.fullName}</span>
+          </h1>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            Review your saved stream assessments, explore matching degrees, or download your career guide PDF.
+          </p>
+        </div>
 
-        {fetching ? (
-          <div className="bg-card mt-4 h-32 animate-pulse rounded-2xl" />
-        ) : history.length === 0 ? (
-          <div className="bg-card mt-4 rounded-2xl p-8 text-center">
-            <p className="text-sm text-secondary">You haven&apos;t saved any quiz results yet.</p>
-            <Link to="/quiz" className="btn-accent mt-4 inline-block rounded-xl px-5 py-2.5 text-sm font-bold">
-              Take Career Quiz
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <Link
+            to="/quiz"
+            className="ss-btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>New Assessment</span>
+          </Link>
+          {latest && (
+            <button
+              type="button"
+              onClick={() => downloadCareerGuidePdf(latest, user)}
+              className="ss-btn-accent inline-flex items-center gap-2 px-5 py-3 text-sm cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-4 h-4" aria-hidden="true" />
+              <span>Download PDF Guide</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Quick Exploration Strip */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <Link
+          to={latest ? `/degrees?stream=${latest.recommendedStream}` : '/degrees'}
+          className="ss-card p-5 flex items-center justify-between gap-3 transition-transform duration-150 hover:-translate-y-0.5"
+          style={{ backgroundColor: 'var(--surface-tint-primary)' }}
+        >
+          <div>
+            <p className="font-display text-base font-bold">Matching Degrees</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              {latest ? `${latest.recommendedStream} tracks` : 'Browse all streams'}
+            </p>
+          </div>
+          <GraduationCap className="w-5 h-5 shrink-0" aria-hidden="true" />
+        </Link>
+
+        <Link
+          to={latest ? `/roadmap?stream=${latest.recommendedStream}` : '/roadmap'}
+          className="ss-card p-5 flex items-center justify-between gap-3 transition-transform duration-150 hover:-translate-y-0.5"
+          style={{ backgroundColor: 'var(--surface-tint-accent)' }}
+        >
+          <div>
+            <p className="font-display text-base font-bold">4-Stage Roadmap</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              Class 11 to Career Launch
+            </p>
+          </div>
+          <Map className="w-5 h-5 shrink-0" aria-hidden="true" />
+        </Link>
+
+        <Link
+          to="/scholarships"
+          className="ss-card p-5 flex items-center justify-between gap-3 transition-transform duration-150 hover:-translate-y-0.5"
+        >
+          <div>
+            <p className="font-display text-base font-bold">Scholarships</p>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              Central &amp; State financial aid
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
+        </Link>
+      </section>
+
+      {/* Saved Quiz History */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--primary)' }}>
+            Saved Assessment History
+          </h2>
+          <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+            {quizHistory.length} {quizHistory.length === 1 ? 'record' : 'records'}
+          </span>
+        </div>
+
+        {quizHistory.length === 0 ? (
+          <div className="ss-card p-8 text-center space-y-3">
+            <p className="font-display text-lg font-bold">No assessments saved yet</p>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              Take your first 2-minute career quiz to populate your dashboard.
+            </p>
+            <Link to="/quiz" className="ss-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+              <span>Start Assessment</span>
             </Link>
           </div>
         ) : (
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {history.map((item, idx) => (
-              <div key={item.id ?? idx} className="bg-card rounded-2xl p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-lg font-extrabold text-mood-2">
-                    {item.recommendedStream} Stream
-                  </span>
-                  <span className="bg-accent-soft rounded-lg px-2.5 py-1 text-xs font-bold">
-                    {item.matchPercentage}% Match
-                  </span>
+          <div className="space-y-4">
+            {quizHistory.map((item) => (
+              <article
+                key={item.id}
+                className="ss-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+              >
+                <div className="flex items-center gap-5">
+                  <CircularProgress
+                    value={item.matchPercentage}
+                    size={64}
+                    strokeWidth={6}
+                    tone="primary"
+                    label="Match Percentage"
+                  />
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-subtle)' }}>
+                      {new Date(item.createdAt).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </p>
+                    <h3 className="font-display text-xl font-bold" style={{ color: 'var(--text)' }}>
+                      {item.recommendedStream} · {item.recommendedCareer}
+                    </h3>
+                    <p className="text-xs font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                      Science {item.scienceScore}% · Commerce {item.commerceScore}% · Arts {item.artsScore}%
+                    </p>
+                  </div>
                 </div>
-                {item.recommendedCareer && (
-                  <p className="mt-1 text-sm text-secondary">
-                    Career Fit: <strong className="text-mood-2">{item.recommendedCareer}</strong>
-                  </p>
-                )}
-                <div className="mt-3 flex gap-4 text-xs font-semibold text-secondary">
-                  <span>Science: {item.scienceScore}%</span>
-                  <span>Commerce: {item.commerceScore}%</span>
-                  <span>Arts: {item.artsScore}%</span>
+
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <Link
+                    to="/result"
+                    state={{ result: item }}
+                    className="ss-btn-ghost px-4 py-2 text-xs font-semibold whitespace-nowrap"
+                  >
+                    View Breakdown
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => downloadCareerGuidePdf(item, user)}
+                    className="ss-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer whitespace-nowrap"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>PDF Guide</span>
+                  </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

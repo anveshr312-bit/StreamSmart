@@ -1,254 +1,424 @@
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
-  BookOpen,
   Building2,
-  CheckCircle2,
+  Calendar,
   Compass,
-  FileText,
+  FileCheck2,
   GraduationCap,
-  Sparkles,
+  Map,
+  Plus,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { CircularProgress } from '../components/CircularProgress';
+import { StreamIllustration } from '../components/StreamIllustration';
+import { EXAMS, STREAM_OVERVIEW } from '../lib/mockData';
 
-const STREAMS = [
+const PLATFORM_MODULES = [
   {
-    name: 'Science',
-    tag: 'PCM / PCB',
-    desc: 'Engineering, Medicine, Data Science, Architecture, and pure research pathways.',
-    careers: ['Software Engineer', 'Data Scientist', 'Physician', 'Civil Engineer'],
-    exams: 'JEE Main, NEET UG, BITSAT, IAT',
+    index: '01',
+    title: 'ML Aptitude Assessment',
+    subtitle: '12 scenarios · Science, Commerce & Arts fit',
+    to: '/quiz',
+    actionLabel: 'Take Quiz',
+    icon: Compass,
   },
   {
-    name: 'Commerce',
-    tag: 'Finance & Biz',
-    desc: 'Chartered Accountancy, Investment Banking, Management, Economics, and Startups.',
-    careers: ['Chartered Accountant', 'Investment Banker', 'Business Analyst', 'Entrepreneur'],
-    exams: 'CUET, CA Foundation, IPMAT, CLAT',
+    index: '02',
+    title: 'Govt College Directory',
+    subtitle: 'IITs, NITs, AIIMS, DU, NLUs & state campuses',
+    to: '/colleges',
+    actionLabel: 'Browse',
+    icon: Building2,
   },
   {
-    name: 'Arts & Humanities',
-    tag: 'Law, Design & Policy',
-    desc: 'Law, Civil Services, Psychology, Journalism, UI/UX Design, and Liberal Arts.',
-    careers: ['Lawyer', 'Psychologist', 'Graphic Designer', 'Journalist'],
-    exams: 'CLAT, CUET, NID, NIFT, UPSC',
+    index: '03',
+    title: 'Degrees Explorer',
+    subtitle: 'Duration, entrance exams & INR salary bands',
+    to: '/degrees',
+    actionLabel: 'Explore',
+    icon: GraduationCap,
+  },
+  {
+    index: '04',
+    title: 'Entrance Exams',
+    subtitle: 'JEE Main, NEET UG, CUET UG, CLAT & CETs',
+    to: '/exams',
+    actionLabel: 'Calendar',
+    icon: FileCheck2,
+  },
+  {
+    index: '05',
+    title: 'Scholarships',
+    subtitle: 'Central, State & Girls-only financial aid',
+    to: '/scholarships',
+    actionLabel: 'Find Aid',
+    icon: Award,
+  },
+  {
+    index: '06',
+    title: 'Career Roadmaps',
+    subtitle: '4 stages from Class 11 subjects to career launch',
+    to: '/roadmap',
+    actionLabel: 'Roadmaps',
+    icon: Map,
   },
 ];
 
-const MODULES = [
+const STREAM_RINGS = [
   {
-    icon: Sparkles,
-    title: 'ML Aptitude Assessment',
-    desc: '12-question assessment powered by Random Forest models predicting stream fit and career match.',
-    to: '/quiz',
+    stream: 'SCIENCE' as const,
+    label: 'Science & Tech',
+    percent: 54,
+    tone: 'primary' as const,
+    note: 'Suggested: Software Engineer · JEE / NEET',
   },
   {
-    icon: Building2,
-    title: 'Govt College Directory',
-    desc: 'Filter government & autonomous colleges by state, NIRF rank, NAAC grade, hostel, and fees.',
-    to: '/colleges',
+    stream: 'COMMERCE' as const,
+    label: 'Commerce & Finance',
+    percent: 28,
+    tone: 'accent' as const,
+    note: 'Chartered Accountant · CUET / CA Foundation',
   },
   {
-    icon: GraduationCap,
-    title: 'Degree Explorer',
-    desc: 'Compare undergraduate degrees with eligibility, duration, entrance exams, and salary ranges.',
-    to: '/degrees',
-  },
-  {
-    icon: FileText,
-    title: 'Entrance Exams',
-    desc: 'Track national, state, and university entrance exams with application timelines and modes.',
-    to: '/exams',
-  },
-  {
-    icon: Award,
-    title: 'Scholarships',
-    desc: 'Discover central and state scholarships filtered by stream, gender, and family income.',
-    to: '/scholarships',
-  },
-  {
-    icon: BookOpen,
-    title: 'Career Roadmaps',
-    desc: 'Step-by-step Class 10th to graduation milestones with clear skill and certification paths.',
-    to: '/roadmap',
+    stream: 'ARTS' as const,
+    label: 'Arts & Humanities',
+    percent: 18,
+    tone: 'text' as const,
+    note: 'Lawyer & Policy · CLAT / UCEED',
   },
 ];
 
 export function HomePage() {
   return (
-    <div>
-      {/* Layered Asymmetric Hero */}
-      <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-mood-1 py-16 sm:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-7">
-            <span className="bg-accent-soft inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider">
-              <Compass className="h-3.5 w-3.5" />
-              Class 10th &amp; 12th Career Advisor
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-mood-2 sm:text-5xl lg:text-6xl">
-              Your future isn&apos;t a guess.{' '}
-              <span className="font-serif-display italic font-normal text-accent">
-                It&apos;s a direction.
-              </span>
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-secondary sm:text-lg">
-              StreamSmart combines a Random Forest career quiz, verified government college
-              data, entrance exam timelines, and Marg AI counseling into one student-first
-              platform.
+    <div className="space-y-8">
+      {/* Top Row: Greeting + Illustrated Stream Cards (DoDo-inspired top deck) */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <div className="xl:col-span-5 flex flex-col justify-between gap-5 py-1">
+          <div className="space-y-3">
+            <p className="text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+              For Indian Class 10th &amp; 12th Students
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to="/quiz"
-                className="btn-accent inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold shadow-md"
-              >
-                Take 2-Min Career Quiz
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/colleges"
-                className="bg-card inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-mood-2 hover:bg-muted-surface"
-              >
-                Explore Govt Colleges
-              </Link>
-            </div>
-            <div className="mt-8 flex flex-wrap items-center gap-6 text-xs font-semibold text-secondary">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-accent" />
-                ML-Powered Stream Match
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-accent" />
-                Govt Colleges &amp; Scholarships
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-accent" />
-                PDF Career Guide Export
-              </span>
-            </div>
+            <h1
+              className="font-display font-bold tracking-tight leading-[1.08]"
+              style={{ fontSize: 'clamp(2rem, 3.3vw, 2.85rem)', color: 'var(--text)' }}
+            >
+              Choose your{' '}
+              <span style={{ color: 'var(--primary)' }}>stream</span> &amp; career today.
+            </h1>
+            <p className="text-sm sm:text-base leading-relaxed max-w-md" style={{ color: 'var(--text-muted)' }}>
+              Pair aptitude scoring with verified Indian data on government colleges, degrees, exams, and scholarships.
+            </p>
           </div>
 
-          {/* Right Hero Card: Interactive Stream Match Preview */}
-          <div className="lg:col-span-5">
-            <div className="bg-mood-2 rounded-3xl p-6 shadow-2xl sm:p-8">
-              <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                    Sample Assessment Output
-                  </p>
-                  <p className="mt-1 text-xl font-extrabold text-white">Science (PCM / Tech)</p>
-                </div>
-                <span className="rounded-xl bg-[#FF5A36] px-3 py-1.5 text-sm font-extrabold text-white">
-                  88% Match
-                </span>
-              </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/quiz"
+              className="ss-btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm whitespace-nowrap shrink-0"
+            >
+              <span>Take 2-Min Career Quiz</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/colleges"
+              className="ss-btn-ghost inline-flex items-center gap-2 px-5 py-3 text-sm whitespace-nowrap shrink-0"
+            >
+              <span>Explore Govt Colleges</span>
+            </Link>
+          </div>
+        </div>
 
-              <div className="mt-5 space-y-4">
-                {[
-                  { label: 'Science & Analytical', pct: 88, accent: true },
-                  { label: 'Commerce & Strategy', pct: 54, accent: false },
-                  { label: 'Arts & Communication', pct: 39, accent: false },
-                ].map((bar) => (
-                  <div key={bar.label}>
-                    <div className="flex justify-between text-xs font-semibold text-slate-200">
-                      <span>{bar.label}</span>
-                      <span>{bar.pct}%</span>
-                    </div>
-                    <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-white/15">
-                      <div
-                        className={`h-full rounded-full ${
-                          bar.accent ? 'bg-[#FF5A36]' : 'bg-slate-300/70'
-                        }`}
-                        style={{ width: `${bar.pct}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+        {/* Stream & Quiz Mini-Cards Strip */}
+        <div className="xl:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3.5 items-stretch">
+          <Link
+            to="/quiz"
+            className="ss-card p-4 flex flex-col items-center justify-center gap-3 text-center transition-transform duration-150 hover:-translate-y-0.5"
+            style={{ backgroundColor: 'var(--surface-tint-primary)' }}
+          >
+            <span
+              className="w-10 h-10 rounded-xl inline-flex items-center justify-center"
+              style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+            >
+              <Plus className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-display text-sm font-bold" style={{ color: 'var(--text)' }}>
+                Start Quiz
+              </p>
+              <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                12 questions
+              </p>
+            </div>
+          </Link>
 
-              <div className="mt-6 rounded-2xl bg-white/10 p-4 text-xs text-slate-200">
-                <p className="font-bold text-white">Top Suggested Career: Software Engineer</p>
-                <p className="mt-1 text-slate-300">
-                  Next step: JEE Main / CUET &rarr; B.Tech Computer Science &rarr; NIT / IIIT
+          {STREAM_OVERVIEW.map((item) => (
+            <Link
+              key={item.stream}
+              to={`/roadmap?stream=${item.stream}`}
+              className="ss-card p-4 flex flex-col justify-between gap-3 transition-transform duration-150 hover:-translate-y-0.5"
+            >
+              <StreamIllustration stream={item.stream} />
+              <div>
+                <p className="font-display text-sm font-bold leading-tight" style={{ color: 'var(--text)' }}>
+                  {item.title.split(' ')[0]}
+                </p>
+                <p className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>
+                  {item.exams.slice(0, 2).join(' · ')}
                 </p>
               </div>
-            </div>
-          </div>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* 3 Streams Overview */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-accent">Academic Streams</p>
-            <h2 className="mt-1 text-3xl font-extrabold text-mood-2">
-              Three streams, mapped to real careers
-            </h2>
-          </div>
-          <Link to="/degrees" className="text-sm font-bold text-accent hover:underline">
-            Browse all degrees &rarr;
+      {/* Middle Row: Sample Assessment Result Gauges (3-column DoDo metric strip) */}
+      <section aria-label="Sample Assessment Result Preview" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+            Sample Assessment Result · Suggested Career: Software Engineer (89% Match)
+          </p>
+          <Link to="/quiz" className="text-xs font-semibold hover:underline" style={{ color: 'var(--primary)' }}>
+            Try live quiz →
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {STREAMS.map((s) => (
-            <div key={s.name} className="bg-card flex flex-col justify-between rounded-2xl p-6 shadow-sm">
-              <div>
-                <span className="inline-block rounded-lg bg-muted-surface px-2.5 py-1 text-xs font-bold text-mood-2">
-                  {s.tag}
-                </span>
-                <h3 className="mt-4 text-xl font-extrabold text-mood-2">{s.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-secondary">{s.desc}</p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {s.careers.map((c) => (
-                    <span
-                      key={c}
-                      className="rounded-md bg-muted-surface px-2 py-0.5 text-xs font-medium text-mood-2"
-                    >
-                      {c}
-                    </span>
-                  ))}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {STREAM_RINGS.map((ring) => (
+            <div key={ring.stream} className="ss-card p-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                <CircularProgress
+                  value={ring.percent}
+                  size={58}
+                  strokeWidth={5.5}
+                  tone={ring.tone}
+                  label={ring.label}
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold" style={{ color: 'var(--text-subtle)' }}>
+                    {ring.stream}
+                  </p>
+                  <h2 className="font-display text-base font-bold truncate" style={{ color: 'var(--text)' }}>
+                    {ring.label}
+                  </h2>
+                  <p className="text-xs truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    {ring.note}
+                  </p>
                 </div>
               </div>
-              <p className="mt-5 border-t border-[var(--border-subtle)] pt-3 text-xs text-secondary">
-                <strong className="text-mood-2">Key Exams:</strong> {s.exams}
-              </p>
+
+              <Link
+                to={`/degrees?stream=${ring.stream}`}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-opacity hover:opacity-85"
+                style={{
+                  backgroundColor:
+                    ring.tone === 'accent' ? 'var(--accent)' : 'var(--surface-tint-primary)',
+                  color: ring.tone === 'accent' ? 'var(--on-accent)' : 'var(--text)',
+                }}
+              >
+                Explore
+              </Link>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Platform Modules */}
-      <section className="border-t border-[var(--border-subtle)] bg-muted-surface/50 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-accent">
-              Everything In One Place
-            </p>
-            <h2 className="mt-1 text-3xl font-extrabold text-mood-2">
-              Built to remove career confusion
-            </h2>
+      {/* Lower Asymmetric Workspace Split: Action Cards + Modules List (Left) | Exam Calendar + Aid (Right) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left 7 Columns */}
+        <div className="lg:col-span-7 space-y-6">
+          {/* Contrast Feature Pair (DoDo To-do pair adapted to StreamSmart actions) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div
+              className="rounded-2xl p-6 flex flex-col justify-between gap-5"
+              style={{
+                backgroundColor: 'var(--inverted-bg)',
+                color: 'var(--inverted-text)',
+                border: '1px solid var(--border-hairline)',
+              }}
+            >
+              <div className="space-y-2">
+                <span className="text-[11px] font-semibold opacity-75">Recommended First Step</span>
+                <h2 className="font-display text-lg font-bold leading-snug">
+                  Discover your Science, Commerce, or Arts fit in 2 minutes
+                </h2>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <Link
+                  to="/quiz"
+                  className="ss-btn-accent px-4 py-2 text-xs whitespace-nowrap"
+                >
+                  Start Assessment
+                </Link>
+                <span className="text-xs opacity-75 tabular-nums">12 questions</span>
+              </div>
+            </div>
+
+            <div className="ss-card p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-2">
+                <span className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
+                  Verified Indian Campuses
+                </span>
+                <h2 className="font-display text-lg font-bold leading-snug" style={{ color: 'var(--text)' }}>
+                  Filter Government &amp; Autonomous colleges by state, fees &amp; hostel
+                </h2>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <Link
+                  to="/colleges"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap"
+                  style={{
+                    backgroundColor: 'var(--surface-tint-primary)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  Open Directory
+                </Link>
+                <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                  NIRF &amp; NAAC
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {MODULES.map((m) => {
-              const Icon = m.icon;
-              return (
+          {/* 6 Platform Modules List (DoDo "My assignments" structured row pattern) */}
+          <div className="ss-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold" style={{ color: 'var(--text)' }}>
+                Platform Modules
+              </h2>
+              <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                6 tools ready
+              </span>
+            </div>
+
+            <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+              {PLATFORM_MODULES.map((mod) => {
+                const Icon = mod.icon;
+                return (
+                  <Link
+                    key={mod.title}
+                    to={mod.to}
+                    className="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-4 group"
+                    style={{ borderColor: 'var(--border-hairline)' }}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span
+                        className="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: 'var(--surface-tint-primary)',
+                          color: 'var(--text)',
+                        }}
+                      >
+                        <Icon className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold truncate group-hover:underline" style={{ color: 'var(--text)' }}>
+                          {mod.index}. {mod.title}
+                        </p>
+                        <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                          {mod.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className="text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1"
+                      style={{ color: 'var(--primary)' }}
+                    >
+                      <span>{mod.actionLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Right 5 Columns: Exam Calendar + Scholarship Spotlight */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Entrance Exams Schedule Card */}
+          <div className="ss-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold" style={{ color: 'var(--text)' }}>
+                Key Entrance Calendar
+              </h2>
+              <Link to="/exams" className="text-xs font-semibold hover:underline" style={{ color: 'var(--primary)' }}>
+                All exams →
+              </Link>
+            </div>
+
+            <div className="space-y-3">
+              {EXAMS.slice(0, 4).map((ex, idx) => (
                 <Link
-                  key={m.title}
-                  to={m.to}
-                  className="bg-card group rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-[#FF5A36]"
+                  key={ex.id}
+                  to="/exams"
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl transition-colors"
+                  style={{ backgroundColor: 'var(--surface-elevated)', border: '1px solid var(--border-hairline)' }}
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#131D47] text-white">
-                    <Icon className="h-5 w-5 text-[#FF5A36]" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="w-9 h-9 rounded-xl inline-flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor:
+                          idx % 2 === 0 ? 'var(--surface-tint-primary)' : 'var(--surface-tint-accent)',
+                        color: 'var(--text)',
+                      }}
+                    >
+                      <Calendar className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold truncate" style={{ color: 'var(--text)' }}>
+                        {ex.shortName}
+                      </p>
+                      <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
+                        {ex.examDate} · {ex.streamsApplicable.join('/')}
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-mood-2 group-hover:text-accent">
-                    {m.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-secondary">{m.desc}</p>
+                  <span className="text-[11px] font-semibold shrink-0" style={{ color: 'var(--text-subtle)' }}>
+                    {ex.examLevel}
+                  </span>
                 </Link>
-              );
-            })}
+              ))}
+            </div>
+          </div>
+
+          {/* Scholarship Spotlight Card */}
+          <div className="ss-panel p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold" style={{ color: 'var(--text)' }}>
+                Scholarships Spotlight
+              </h2>
+              <Link
+                to="/scholarships"
+                className="text-xs font-semibold hover:underline"
+                style={{ color: 'var(--primary)' }}
+              >
+                View all
+              </Link>
+            </div>
+
+            <div
+              className="p-4 rounded-xl space-y-2"
+              style={{ backgroundColor: 'var(--surface-tint-accent)' }}
+            >
+              <p className="text-xs font-semibold" style={{ color: 'var(--text)' }}>
+                INSPIRE SHE · Up to ₹80,000 / year
+              </p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                For top 1% Class 12 board students pursuing B.Sc / B.S. / Integrated M.Sc in Basic Sciences.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                Includes Girls-Only &amp; State grants
+              </span>
+              <Link to="/scholarships" className="ss-btn-primary px-4 py-2 text-xs whitespace-nowrap">
+                Explore Aid
+              </Link>
+            </div>
           </div>
         </div>
       </section>

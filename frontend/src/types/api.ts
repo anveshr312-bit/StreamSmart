@@ -1,134 +1,151 @@
-export interface User {
-  id: number;
-  fullName: string;
-  email: string;
-  mobile?: string;
-  currentClass: 'CLASS_10' | 'CLASS_12' | 'PASSED';
-  role: 'STUDENT' | 'ADMIN';
-}
+export type Stream = 'SCIENCE' | 'COMMERCE' | 'ARTS';
 
-export interface AuthResponse {
-  token: string;
-  tokenType?: string;
-  user: User;
-}
+export type StudentClass = 'CLASS_10' | 'CLASS_12' | 'PASSED';
+
+export type CollegeType = 'GOVERNMENT' | 'GOVERNMENT_AIDED' | 'AUTONOMOUS';
+
+export type ExamLevel = 'NATIONAL' | 'STATE' | 'UNIVERSITY';
+
+export type ScholarshipScope = 'CENTRAL' | 'STATE';
 
 export interface QuizOption {
-  icon?: string;
-  text: string;
+  label: string;
   value: number;
-  stream?: string;
-  nextQuestionId?: number;
+  streamHint: Stream;
 }
 
 export interface QuizQuestion {
   id: number;
   question: string;
+  category: string;
   options: QuizOption[];
-  nextQuestionId?: number;
+}
+
+export interface QuizAnswer {
+  questionId: number;
+  selectedValue: number;
+}
+
+export interface QuizSubmission {
+  answers: QuizAnswer[];
+  studentId?: string;
 }
 
 export interface QuizResult {
-  id?: number;
+  id: string;
+  createdAt: string;
+  recommendedStream: Stream;
+  recommendedCareer: string;
+  matchPercentage: number;
   scienceScore: number;
   commerceScore: number;
   artsScore: number;
-  recommendedStream: string;
-  recommendedCareer?: string;
-  matchPercentage: number;
-  answersJson?: string;
-  takenAt?: string;
+  rationale: string;
+  suggestedDegrees: string[];
+  suggestedExams: string[];
 }
 
 export interface Degree {
-  id: number;
+  id: string;
   slug: string;
   name: string;
-  stream: 'SCIENCE' | 'COMMERCE' | 'ARTS';
+  shortName: string;
+  stream: Stream;
+  category: string;
   duration: string;
-  durationYears: number;
-  description?: string;
-  eligibility?: string;
-  entranceExams?: string;
-  minSalary?: number;
-  maxSalary?: number;
-  category?: string;
-  isNiche?: boolean;
-  isActive?: boolean;
+  isNiche: boolean;
+  minSalary: number; // INR per annum
+  maxSalary: number; // INR per annum
+  shortDescription: string;
+  fullDescription: string;
+  entranceExams: string[];
+  eligibility: string;
+  topCareerRoles: string[];
 }
 
 export interface College {
-  id: number;
-  collegeCode?: string;
+  id: string;
   name: string;
-  shortName?: string;
-  state: string;
+  type: CollegeType;
   district: string;
-  city?: string;
-  address?: string;
-  phone?: string;
-  email?: string;
-  website?: string;
-  establishedYear?: number;
-  type: 'GOVERNMENT' | 'GOVERNMENT_AIDED' | 'AUTONOMOUS';
-  gender: 'COED' | 'GIRLS' | 'BOYS';
-  nirfRanking?: number;
-  naacGrade?: string;
-  hostelAvailable?: boolean;
-  hostelCapacity?: number;
-  placementRating?: number;
-  sportsGround?: boolean;
-  library?: boolean;
-  computerLab?: boolean;
-  scienceLab?: boolean;
-  streamsOffered?: string;
-  annualFeesMin?: number;
-  annualFeesMax?: number;
-  totalSeats?: number;
+  state: string;
+  naacGrade: string;
+  nirfRanking: number | null;
+  streamsOffered: Stream[];
+  annualFeesMin: number; // INR
+  placementRating: number; // out of 5
+  hostelAvailable: boolean;
+  website: string;
+  notablePrograms: string[];
 }
 
-export interface EntranceExam {
-  id: number;
-  name: string;
+export interface Exam {
+  id: string;
   shortName: string;
-  description?: string;
-  conductingBody?: string;
-  examLevel: 'NATIONAL' | 'STATE' | 'UNIVERSITY';
-  streamsApplicable?: string;
-  eligibilityClass?: 'CLASS_10' | 'CLASS_12' | 'GRADUATE';
-  minPercentage?: number;
-  examMode?: 'ONLINE' | 'OFFLINE' | 'BOTH';
-  applicationStartDate?: string;
-  applicationEndDate?: string;
-  examDate?: string;
-  resultDate?: string;
-  officialWebsite?: string;
-  applicationLink?: string;
-  examFee?: number;
+  name: string;
+  examLevel: ExamLevel;
+  conductingBody: string;
+  streamsApplicable: Stream[];
+  examDate: string;
+  examMode: string;
+  officialWebsite: string;
+  eligibilitySummary: string;
 }
 
 export interface Scholarship {
-  id: number;
+  id: string;
   name: string;
-  description?: string;
-  providedBy?: string;
+  scope: ScholarshipScope;
   scholarshipType: string;
-  eligibleStreams?: string;
-  eligibleClasses?: string;
-  eligibleCategories?: string;
-  eligibleGender?: 'ALL' | 'GIRLS' | 'BOYS';
-  minPercentage?: number;
-  familyIncomeLimit?: number;
-  amountPerYear?: number;
-  applicationStartDate?: string;
-  applicationEndDate?: string;
-  officialLink?: string;
-  state?: string;
-  isCentral?: boolean;
+  providedBy: string;
+  eligibleStreams: Stream[];
+  amountPerYear: number; // INR
+  girlsOnly: boolean;
+  officialLink: string;
+  eligibilityNote: string;
 }
 
-export interface ChatResponse {
-  message: string;
-  quickReplies?: string[];
-  confidence?: number;
+export interface RoadmapStage {
+  stageNumber: number;
+  stageLabel: string;
+  title: string;
+  timeframe: string;
+  summary: string;
+  keyItems: string[];
+  actionTip: string;
+}
+
+export interface StudentUser {
+  id: string;
+  fullName: string;
+  email: string;
+  currentClass: StudentClass;
+  mobile?: string;
+  createdAt: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  fullName: string;
+  email: string;
+  password: string;
+  currentClass: StudentClass;
+  mobile?: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: StudentUser;
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'user' | 'counselor';
+  text: string;
+  timestamp: string;
+  suggestedLinks?: { label: string; to: string }[];
 }

@@ -1,180 +1,166 @@
-import { CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Check } from 'lucide-react';
+import { fetchRoadmap } from '../lib/api';
+import { ROADMAPS_BY_STREAM } from '../lib/mockData';
+import { RoadmapStage, Stream } from '../types/api';
 
-type StreamKey = 'SCIENCE' | 'COMMERCE' | 'ARTS';
-
-const ROADMAPS: Record<
-  StreamKey,
-  {
-    title: string;
-    subtitle: string;
-    steps: { stage: string; title: string; details: string; skills: string[] }[];
-  }
-> = {
-  SCIENCE: {
-    title: 'Science & Technology Roadmap',
-    subtitle: 'PCM / PCB track from Class 11th to Engineering, Medicine, and Research.',
-    steps: [
-      {
-        stage: 'Stage 1 — Class 11th & 12th',
-        title: 'Choose PCM, PCB, or PCMB',
-        details: 'Build strong fundamentals in NCERT Physics, Chemistry, Mathematics / Biology.',
-        skills: ['Problem Solving', 'Calculus', 'Python / Lab Basics'],
-      },
-      {
-        stage: 'Stage 2 — Entrance Exams',
-        title: 'Target National & State Tests',
-        details: 'Appear for JEE Main/Advanced (Engineering), NEET UG (Medicine), BITSAT, or CUET.',
-        skills: ['Mock Tests', 'Time Management', 'Conceptual Accuracy'],
-      },
-      {
-        stage: 'Stage 3 — Undergraduate Degree',
-        title: 'B.Tech / MBBS / B.Sc (Hons)',
-        details: 'Join IITs, NITs, AIIMS, or state government colleges for 3–5.5 years.',
-        skills: ['Data Structures', 'Clinical / Lab Practice', 'Internships'],
-      },
-      {
-        stage: 'Stage 4 — Career Launch',
-        title: 'Software Engineer, Doctor, Data Scientist',
-        details: 'Enter high-growth tech, healthcare, or R&D roles with strong salary progression.',
-        skills: ['System Design', 'Specialization', 'Portfolio Projects'],
-      },
-    ],
-  },
-  COMMERCE: {
-    title: 'Commerce & Management Roadmap',
-    subtitle: 'Accountancy, Economics, and Business track toward CA, Finance, and Startups.',
-    steps: [
-      {
-        stage: 'Stage 1 — Class 11th & 12th',
-        title: 'Accountancy, Business Studies & Economics',
-        details: 'Keep Mathematics or Applied Maths open for top Economics & Finance degrees.',
-        skills: ['Financial Literacy', 'Excel', 'Analytical Reasoning'],
-      },
-      {
-        stage: 'Stage 2 — Entrance Exams',
-        title: 'CUET, IPMAT & CA Foundation',
-        details: 'Qualify CUET for DU/central universities, IPMAT for IIMs, or start CA Foundation.',
-        skills: ['Quantitative Aptitude', 'Verbal Ability', 'Data Interpretation'],
-      },
-      {
-        stage: 'Stage 3 — Undergraduate Degree',
-        title: 'B.Com (Hons), BBA, BMS, or BA Economics',
-        details: 'Pair your degree with CA/CS/CFA levels or business analytics certifications.',
-        skills: ['Financial Modeling', 'Taxation', 'Marketing Analytics'],
-      },
-      {
-        stage: 'Stage 4 — Career Launch',
-        title: 'Chartered Accountant, Investment Banker, Analyst',
-        details: 'Work in Big-4 firms, banks, consulting, or launch your own venture.',
-        skills: ['Valuation', 'Leadership', 'Strategic Planning'],
-      },
-    ],
-  },
-  ARTS: {
-    title: 'Arts, Law & Design Roadmap',
-    subtitle: 'Humanities track leading to Law, Civil Services, Psychology, Media, and Design.',
-    steps: [
-      {
-        stage: 'Stage 1 — Class 11th & 12th',
-        title: 'Political Science, History, Psychology, or Fine Arts',
-        details: 'Develop reading comprehension, critical writing, and creative portfolio habits.',
-        skills: ['Critical Writing', 'Public Speaking', 'Visual Thinking'],
-      },
-      {
-        stage: 'Stage 2 — Entrance Exams',
-        title: 'CLAT, CUET, NID / NIFT',
-        details: 'Target NLUs via CLAT, central universities via CUET, or design institutes via NID.',
-        skills: ['Legal Reasoning', 'Current Affairs', 'Sketching / Portfolio'],
-      },
-      {
-        stage: 'Stage 3 — Undergraduate Degree',
-        title: 'BA LLB, BA (Hons) Psychology, B.Des, BJMC',
-        details: 'Engage in moot courts, field research, studio critiques, and media internships.',
-        skills: ['Research Methods', 'UI/UX Tools', 'Advocacy'],
-      },
-      {
-        stage: 'Stage 4 — Career Launch',
-        title: 'Lawyer, Psychologist, Designer, Civil Servant',
-        details: 'Build high-impact careers in law firms, policy think tanks, studios, or UPSC.',
-        skills: ['Domain Mastery', 'Communication', 'Ethics'],
-      },
-    ],
-  },
-};
+const STREAMS: { id: Stream; label: string }[] = [
+  { id: 'SCIENCE', label: 'Science' },
+  { id: 'COMMERCE', label: 'Commerce' },
+  { id: 'ARTS', label: 'Arts & Humanities' },
+];
 
 export function RoadmapPage() {
-  const [stream, setStream] = useState<StreamKey>('SCIENCE');
-  const current = ROADMAPS[stream];
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramStream = searchParams.get('stream')?.toUpperCase() as Stream | undefined;
+  const initialStream: Stream =
+    paramStream === 'COMMERCE' || paramStream === 'ARTS' || paramStream === 'SCIENCE'
+      ? paramStream
+      : 'SCIENCE';
+
+  const [activeStream, setActiveStream] = useState<Stream>(initialStream);
+  const [stages, setStages] = useState<RoadmapStage[]>(ROADMAPS_BY_STREAM[initialStream]);
+
+  useEffect(() => {
+    if (paramStream && (paramStream === 'SCIENCE' || paramStream === 'COMMERCE' || paramStream === 'ARTS')) {
+      setActiveStream(paramStream);
+    }
+  }, [paramStream]);
+
+  useEffect(() => {
+    fetchRoadmap(activeStream).then(setStages);
+  }, [activeStream]);
+
+  const handleSwitch = (stream: Stream) => {
+    setActiveStream(stream);
+    setSearchParams({ stream });
+  };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">Structured Pathways</p>
-          <h1 className="mt-1 text-3xl font-extrabold text-mood-2">Career Roadmaps</h1>
+    <div className="space-y-8">
+      {/* Header & Stream Switcher */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="space-y-2 max-w-2xl">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold" style={{ color: 'var(--primary)' }}>
+            4-Stage Career Roadmaps
+          </h1>
+          <p className="text-sm sm:text-base" style={{ color: 'var(--text-muted)' }}>
+            A clear progression from Class 11–12 subject combinations and entrance exams to degree selection and career launch.
+          </p>
         </div>
-        <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-card p-1">
-          {(['SCIENCE', 'COMMERCE', 'ARTS'] as StreamKey[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setStream(key)}
-              className={`rounded-lg px-4 py-2 text-xs font-bold transition-colors ${
-                stream === key ? 'bg-[#FF5A36] text-white' : 'text-secondary hover:text-mood-2'
-              }`}
-            >
-              {key}
-            </button>
-          ))}
+
+        <div
+          role="tablist"
+          aria-label="Select stream roadmap"
+          className="inline-flex items-center gap-1 p-1.5 rounded-2xl self-start md:self-auto"
+          style={{
+            backgroundColor: 'var(--surface-elevated)',
+            border: '1px solid var(--border-hairline)',
+          }}
+        >
+          {STREAMS.map((s) => {
+            const active = activeStream === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSwitch(s.id)}
+                className="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--primary)' : 'transparent',
+                  color: active ? 'var(--on-primary)' : 'var(--text-muted)',
+                }}
+              >
+                {s.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="bg-card mt-8 rounded-3xl p-6 sm:p-8">
-        <h2 className="text-2xl font-extrabold text-mood-2">{current.title}</h2>
-        <p className="mt-1 text-sm text-secondary">{current.subtitle}</p>
-
-        <div className="mt-8 space-y-6">
-          {current.steps.map((step, i) => (
-            <div
-              key={step.stage}
-              className="relative rounded-2xl border border-[var(--border-subtle)] bg-mood-1 p-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-accent">
-                  {step.stage}
+      {/* 4-Stage Milestone Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {stages.map((stage) => (
+          <article
+            key={stage.stageNumber}
+            className="ss-panel p-7 flex flex-col justify-between gap-5"
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <span
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-sm font-bold tabular-nums"
+                  style={{
+                    backgroundColor:
+                      stage.stageNumber % 2 === 1
+                        ? 'var(--surface-tint-primary)'
+                        : 'var(--surface-tint-accent)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  0{stage.stageNumber}
                 </span>
-                <span className="rounded-full bg-[#131D47] px-2.5 py-0.5 text-xs font-bold text-white">
-                  Step {i + 1}
+                <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-subtle)' }}>
+                  {stage.timeframe}
                 </span>
               </div>
-              <h3 className="mt-2 text-lg font-bold text-mood-2">{step.title}</h3>
-              <p className="mt-1 text-sm text-secondary">{step.details}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {step.skills.map((sk) => (
-                  <span
-                    key={sk}
-                    className="inline-flex items-center gap-1 rounded-lg bg-card px-2.5 py-1 text-xs font-semibold text-mood-2"
-                  >
-                    <CheckCircle2 className="h-3 w-3 text-accent" />
-                    {sk}
-                  </span>
+
+              <div className="space-y-1.5">
+                <h2 className="font-display text-xl font-bold" style={{ color: 'var(--text)' }}>
+                  {stage.title}
+                </h2>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  {stage.summary}
+                </p>
+              </div>
+
+              <ul className="space-y-2.5 pt-2">
+                {stage.keyItems.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-sm leading-snug">
+                    <Check
+                      className="w-4 h-4 mt-0.5 shrink-0"
+                      style={{ color: 'var(--primary)' }}
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          ))}
-        </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to={`/degrees?stream=${stream}`} className="btn-accent rounded-xl px-5 py-2.5 text-sm font-bold">
-            View {stream} Degrees
+            <p
+              className="pt-4 text-xs leading-relaxed"
+              style={{
+                borderTop: '1px solid var(--border-hairline)',
+                color: 'var(--text-muted)',
+              }}
+            >
+              <strong style={{ color: 'var(--text)' }}>Tip:</strong> {stage.actionTip}
+            </p>
+          </article>
+        ))}
+      </div>
+
+      {/* Next Step Links */}
+      <div className="ss-card p-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
+          Ready to shortlist degrees and entrance tests for <strong style={{ color: 'var(--text)' }}>{activeStream}</strong>?
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={`/degrees?stream=${activeStream}`}
+            className="ss-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm whitespace-nowrap"
+          >
+            <span>Explore {activeStream.toLowerCase()} degrees</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
           <Link
-            to="/colleges"
-            className="rounded-xl border border-[var(--border-subtle)] bg-card px-5 py-2.5 text-sm font-bold text-mood-2 hover:bg-muted-surface"
+            to="/exams"
+            className="ss-btn-ghost px-5 py-2.5 text-sm whitespace-nowrap"
           >
-            Find Colleges
+            Check Entrance Exams
           </Link>
         </div>
       </div>

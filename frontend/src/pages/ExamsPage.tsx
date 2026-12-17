@@ -1,136 +1,150 @@
-import { Calendar, ExternalLink, FileText, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { api } from '../lib/api';
-import type { EntranceExam } from '../types/api';
+import { Calendar, ExternalLink, Search } from 'lucide-react';
+import { fetchExams } from '../lib/api';
+import { EXAMS } from '../lib/mockData';
+import { filterExams } from '../lib/quizEngine';
+import { Exam, ExamLevel } from '../types/api';
+
+const LEVEL_FILTERS: { id: ExamLevel | 'ALL'; label: string }[] = [
+  { id: 'ALL', label: 'All Levels' },
+  { id: 'NATIONAL', label: 'National' },
+  { id: 'STATE', label: 'State' },
+  { id: 'UNIVERSITY', label: 'University' },
+];
 
 export function ExamsPage() {
-  const [exams, setExams] = useState<EntranceExam[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [level, setLevel] = useState('ALL');
+  const [exams, setExams] = useState<Exam[]>(EXAMS);
+  const [search, setSearch] = useState('');
+  const [level, setLevel] = useState<ExamLevel | 'ALL'>('ALL');
 
   useEffect(() => {
-    api
-      .getExams()
-      .then(setExams)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load exams'))
-      .finally(() => setLoading(false));
+    fetchExams().then(setExams);
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return exams.filter((e) => {
-      if (level !== 'ALL' && e.examLevel !== level) return false;
-      if (!q) return true;
-      return (
-        e.name.toLowerCase().includes(q) ||
-        e.shortName.toLowerCase().includes(q) ||
-        (e.streamsApplicable && e.streamsApplicable.toLowerCase().includes(q))
-      );
-    });
-  }, [exams, query, level]);
+  const filtered = useMemo(() => filterExams(exams, search, level), [exams, search, level]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">Admission Gateways</p>
-          <h1 className="mt-1 text-3xl font-extrabold text-mood-2">Entrance Exams</h1>
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold" style={{ color: 'var(--primary)' }}>
+          Entrance Exams Directory
+        </h1>
+        <p className="text-sm sm:text-base max-w-2xl" style={{ color: 'var(--text-muted)' }}>
+          Key national, state, and university entrance examinations for Indian Class 12th and passed students across all streams.
+        </p>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="ss-card p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search
+            className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            style={{ color: 'var(--text-subtle)' }}
+            aria-hidden="true"
+          />
+          <label htmlFor="exam-search" className="sr-only">
+            Search entrance exams
+          </label>
+          <input
+            id="exam-search"
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search exam, conducting body, or stream..."
+            className="ss-input w-full pl-10 pr-4 py-2.5 text-sm"
+          />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-secondary" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search JEE, NEET, CUET..."
-              className="bg-card rounded-xl border border-[var(--border-subtle)] py-2 pl-9 pr-4 text-sm text-mood-2 outline-none focus:border-[#FF5A36]"
-            />
-          </div>
-          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-card p-1">
-            {['ALL', 'NATIONAL', 'STATE', 'UNIVERSITY'].map((lv) => (
+        <div
+          className="flex flex-wrap items-center gap-1 p-1 rounded-xl"
+          style={{ backgroundColor: 'var(--background)' }}
+          role="group"
+          aria-label="Filter exams by level"
+        >
+          {LEVEL_FILTERS.map((item) => {
+            const active = level === item.id;
+            return (
               <button
-                key={lv}
+                key={item.id}
                 type="button"
-                onClick={() => setLevel(lv)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
-                  level === lv ? 'bg-[#FF5A36] text-white' : 'text-secondary hover:text-mood-2'
-                }`}
+                onClick={() => setLevel(item.id)}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--primary)' : 'transparent',
+                  color: active ? 'var(--on-primary)' : 'var(--text-muted)',
+                }}
               >
-                {lv}
+                {item.label}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {loading ? (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="bg-card h-48 animate-pulse rounded-2xl" />
-          ))}
-        </div>
-      ) : error ? (
-        <div className="bg-card mt-8 rounded-2xl p-8 text-center text-sm font-semibold text-accent">
-          {error}
+      {filtered.length === 0 ? (
+        <div className="ss-panel p-10 text-center space-y-3">
+          <p className="font-display text-xl font-bold">No exams matched your search</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setLevel('ALL');
+            }}
+            className="ss-btn-ghost px-4 py-2 text-sm cursor-pointer"
+          >
+            Reset Filters
+          </button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filtered.map((ex) => (
-            <div key={ex.id} className="bg-card flex flex-col justify-between rounded-2xl p-6">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-lg bg-[#131D47] px-2.5 py-1 text-xs font-bold text-white">
+            <article key={ex.id} className="ss-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    {ex.examLevel} LEVEL · {ex.streamsApplicable.join(' / ')}
+                  </span>
+                  <span
+                    className="px-2.5 py-0.5 rounded-md font-bold"
+                    style={{ backgroundColor: 'var(--surface-tint-primary)', color: 'var(--text)' }}
+                  >
                     {ex.shortName}
                   </span>
-                  <span className="rounded-lg bg-muted-surface px-2.5 py-1 text-[11px] font-bold text-mood-2">
-                    {ex.examLevel}
+                </div>
+
+                <h2 className="font-display text-xl font-bold leading-snug" style={{ color: 'var(--text)' }}>
+                  {ex.name}
+                </h2>
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  Conducted by {ex.conductingBody}
+                </p>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-subtle)' }}>
+                  {ex.eligibilitySummary}
+                </p>
+              </div>
+
+              <div
+                className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                style={{ borderTop: '1px solid var(--border-hairline)' }}
+              >
+                <div className="flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--text)' }}>
+                  <Calendar className="w-4 h-4 shrink-0" style={{ color: 'var(--primary)' }} aria-hidden="true" />
+                  <span>
+                    {ex.examDate} · {ex.examMode}
                   </span>
                 </div>
 
-                <h2 className="mt-3 flex items-start gap-2 text-base font-extrabold text-mood-2">
-                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                  <span>{ex.name}</span>
-                </h2>
-
-                {ex.description && (
-                  <p className="mt-2 line-clamp-2 text-sm text-secondary">{ex.description}</p>
-                )}
-
-                <div className="mt-4 space-y-1 text-xs text-secondary">
-                  {ex.conductingBody && (
-                    <p>
-                      <strong className="text-mood-2">Body:</strong> {ex.conductingBody}
-                    </p>
-                  )}
-                  {ex.streamsApplicable && (
-                    <p>
-                      <strong className="text-mood-2">Streams:</strong> {ex.streamsApplicable}
-                    </p>
-                  )}
-                </div>
+                <a
+                  href={ex.officialWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ss-btn-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
+                >
+                  <span>Official Portal</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
               </div>
-
-              <div className="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-xs">
-                <span className="flex items-center gap-1 font-semibold text-secondary">
-                  <Calendar className="h-3.5 w-3.5 text-accent" />
-                  {ex.examDate || ex.examMode || 'Annual'}
-                </span>
-                {ex.officialWebsite && (
-                  <a
-                    href={ex.officialWebsite}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
-                  >
-                    Official <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

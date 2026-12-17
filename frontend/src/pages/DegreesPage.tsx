@@ -1,141 +1,175 @@
-import { ArrowRight, Clock, GraduationCap, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { api } from '../lib/api';
-import type { Degree } from '../types/api';
+import { ArrowRight, Search } from 'lucide-react';
+import { fetchDegrees } from '../lib/api';
+import { DEGREES } from '../lib/mockData';
+import { filterDegrees, formatINRRange } from '../lib/quizEngine';
+import { Degree, Stream } from '../types/api';
 
-function formatInr(val?: number) {
-  if (!val) return '—';
-  return `₹${(val / 100000).toFixed(1)}L`;
-}
+const STREAM_FILTERS: { id: Stream | 'ALL'; label: string }[] = [
+  { id: 'ALL', label: 'All Streams' },
+  { id: 'SCIENCE', label: 'Science' },
+  { id: 'COMMERCE', label: 'Commerce' },
+  { id: 'ARTS', label: 'Arts' },
+];
 
 export function DegreesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialStream = searchParams.get('stream')?.toUpperCase() || 'ALL';
-  const [stream, setStream] = useState(initialStream);
-  const [query, setQuery] = useState('');
-  const [degrees, setDegrees] = useState<Degree[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryStream = searchParams.get('stream')?.toUpperCase();
+  const initialStream: Stream | 'ALL' =
+    queryStream === 'SCIENCE' || queryStream === 'COMMERCE' || queryStream === 'ARTS'
+      ? queryStream
+      : 'ALL';
+
+  const [degrees, setDegrees] = useState<Degree[]>(DEGREES);
+  const [search, setSearch] = useState('');
+  const [stream, setStream] = useState<Stream | 'ALL'>(initialStream);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
-    api
-      .getDegrees(stream)
-      .then(setDegrees)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load degrees'))
-      .finally(() => setLoading(false));
-  }, [stream]);
+    fetchDegrees().then(setDegrees);
+  }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return degrees;
-    return degrees.filter(
-      (d) =>
-        d.name.toLowerCase().includes(q) ||
-        (d.category && d.category.toLowerCase().includes(q)) ||
-        (d.entranceExams && d.entranceExams.toLowerCase().includes(q))
-    );
-  }, [degrees, query]);
+  useEffect(() => {
+    if (queryStream === 'SCIENCE' || queryStream === 'COMMERCE' || queryStream === 'ARTS') {
+      setStream(queryStream);
+    }
+  }, [queryStream]);
 
-  const handleStreamChange = (next: string) => {
+  const filtered = useMemo(
+    () => filterDegrees(degrees, search, stream),
+    [degrees, search, stream]
+  );
+
+  const handleStreamChange = (next: Stream | 'ALL') => {
     setStream(next);
-    if (next === 'ALL') setSearchParams({});
-    else setSearchParams({ stream: next });
+    if (next === 'ALL') {
+      setSearchParams({});
+    } else {
+      setSearchParams({ stream: next });
+    }
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">Academic Catalog</p>
-          <h1 className="mt-1 text-3xl font-extrabold text-mood-2">Explore Degree Programs</h1>
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold" style={{ color: 'var(--primary)' }}>
+          Degrees Explorer
+        </h1>
+        <p className="text-sm sm:text-base max-w-2xl" style={{ color: 'var(--text-muted)' }}>
+          Compare undergraduate degrees across Indian universities by stream, duration, entrance exam, and starting salary expectations.
+        </p>
+      </div>
+
+      {/* Filter Toolbar */}
+      <div className="ss-card p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search
+            className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            style={{ color: 'var(--text-subtle)' }}
+            aria-hidden="true"
+          />
+          <label htmlFor="degree-search" className="sr-only">
+            Search degrees by name, category, or entrance exam
+          </label>
+          <input
+            id="degree-search"
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by degree, category, or exam (e.g. CLAT, JEE)..."
+            className="ss-input w-full pl-10 pr-4 py-2.5 text-sm"
+          />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-secondary" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search degree or exam..."
-              className="bg-card rounded-xl border border-[var(--border-subtle)] py-2 pl-9 pr-4 text-sm text-mood-2 outline-none focus:border-[#FF5A36]"
-            />
-          </div>
-
-          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-card p-1">
-            {['ALL', 'SCIENCE', 'COMMERCE', 'ARTS'].map((s) => (
+        <div
+          className="flex flex-wrap items-center gap-1 p-1 rounded-xl"
+          style={{ backgroundColor: 'var(--background)' }}
+          role="group"
+          aria-label="Filter degrees by stream"
+        >
+          {STREAM_FILTERS.map((item) => {
+            const active = stream === item.id;
+            return (
               <button
-                key={s}
+                key={item.id}
                 type="button"
-                onClick={() => handleStreamChange(s)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
-                  stream === s ? 'bg-[#FF5A36] text-white' : 'text-secondary hover:text-mood-2'
-                }`}
+                onClick={() => handleStreamChange(item.id)}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--primary)' : 'transparent',
+                  color: active ? 'var(--on-primary)' : 'var(--text-muted)',
+                }}
               >
-                {s}
+                {item.label}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {loading ? (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="bg-card h-48 animate-pulse rounded-2xl p-6" />
-          ))}
-        </div>
-      ) : error ? (
-        <div className="bg-card mt-8 rounded-2xl p-8 text-center">
-          <p className="font-semibold text-accent">{error}</p>
-          <p className="mt-1 text-xs text-secondary">Make sure the Spring Boot backend is running on port 8080.</p>
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="bg-card mt-8 rounded-2xl p-8 text-center text-sm text-secondary">
-          No matching degrees found.
+      {/* Degree Grid */}
+      {filtered.length === 0 ? (
+        <div className="ss-panel p-10 text-center space-y-3">
+          <p className="font-display text-xl font-bold">No matching degrees found</p>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            Try clearing your search keyword or switching to All Streams.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              handleStreamChange('ALL');
+            }}
+            className="ss-btn-ghost px-4 py-2 text-sm cursor-pointer"
+          >
+            Reset Filters
+          </button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((deg) => (
             <Link
               key={deg.id}
               to={`/degrees/${deg.slug}`}
-              className="bg-card group flex flex-col justify-between rounded-2xl p-6 transition-all hover:-translate-y-0.5 hover:border-[#FF5A36]"
+              className="ss-card p-6 flex flex-col justify-between gap-5 transition-transform duration-150 hover:-translate-y-0.5"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-lg bg-muted-surface px-2.5 py-1 text-xs font-bold text-mood-2">
-                    {deg.stream}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>
+                    {deg.stream} · {deg.duration}
                   </span>
                   {deg.isNiche && (
-                    <span className="bg-accent-soft rounded-lg px-2 py-0.5 text-[11px] font-bold">
+                    <span
+                      className="px-2 py-0.5 rounded-md font-semibold"
+                      style={{ backgroundColor: 'var(--surface-tint-accent)', color: 'var(--text)' }}
+                    >
                       Emerging
                     </span>
                   )}
                 </div>
 
-                <h2 className="mt-4 flex items-start gap-2 text-lg font-extrabold text-mood-2 group-hover:text-accent">
-                  <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-                  <span>{deg.name}</span>
+                <h2 className="font-display text-xl font-bold leading-snug" style={{ color: 'var(--text)' }}>
+                  {deg.name}
                 </h2>
-
-                {deg.description && (
-                  <p className="mt-2 line-clamp-2 text-sm text-secondary">{deg.description}</p>
-                )}
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  {deg.shortDescription}
+                </p>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-xs text-secondary">
-                <span className="flex items-center gap-1 font-semibold">
-                  <Clock className="h-3.5 w-3.5" />
-                  {deg.duration}
-                </span>
-                <span className="font-bold text-mood-2">
-                  {formatInr(deg.minSalary)} – {formatInr(deg.maxSalary)} / yr
-                </span>
-                <ArrowRight className="h-4 w-4 text-accent" />
+              <div className="space-y-3 pt-4" style={{ borderTop: '1px solid var(--border-hairline)' }}>
+                <div className="flex items-center justify-between text-sm">
+                  <span style={{ color: 'var(--text-subtle)' }}>Expected Salary</span>
+                  <span className="font-bold tabular-nums" style={{ color: 'var(--text)' }}>
+                    {formatINRRange(deg.minSalary, deg.maxSalary)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--primary)' }}>
+                  <span>Exams: {deg.entranceExams.slice(0, 2).join(', ')}</span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span>Details</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                </div>
               </div>
             </Link>
           ))}

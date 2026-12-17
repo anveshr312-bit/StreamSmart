@@ -1,183 +1,127 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
-  api,
-  clearAuthStorage,
-  getStoredToken,
-  getStoredUser,
-  setAuthStorage,
+  clearSession,
+  fetchQuizHistory,
+  getLatestQuizResult,
+  getSavedUser,
+  loginStudent,
+  registerStudent,
+  saveSession,
 } from '../lib/api';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import type { User } from '../types/api';
+import { LoginPayload, QuizResult, RegisterPayload, StudentUser } from '../types/api';
 
 interface AuthContextValue {
-  user: User | null;
-  token: string | null;
-  loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (payload: {
-    fullName: string;
-    email: string;
-    password: string;
-    mobile?: string;
-    currentClass: 'CLASS_10' | 'CLASS_12' | 'PASSED';
-  }) => Promise<void>;
+  user: StudentUser | null;
+  quizHistory: QuizResult[];
+  latestResult: QuizResult | null;
+  login: (payload: LoginPayload) => Promise<StudentUser>;
+  register: (payload: RegisterPayload) => Promise<StudentUser>;
   logout: () => void;
+  refreshQuizHistory: () => Promise<void>;
+  setLatestResult: (result: QuizResult) => void;
 }
 
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-function mapSupabaseUser(supaUser: {
-  id: string;
-  email?: string;
-  user_metadata?: Record<string, unknown>;
-}): User {
-  const meta = supaUser.user_metadata || {};
-  return {
-    id: 0,
-    fullName: String(meta.full_name || supaUser.email?.split('@')[0] || 'Student'),
-    email: supaUser.email || '',
-    mobile: meta.mobile ? String(meta.mobile) : undefined,
-    currentClass: (meta.current_class as User['currentClass']) || 'CLASS_12',
-    role: 'STUDENT',
-  };
-}
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => getStoredUser());
-  const [token, setToken] = useState<string | null>(() => getStoredToken());
-  const [loading, setLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<StudentUser | null>(() => getSavedUser());
+  const [quizHistory, setQuizHistory] = useState<QuizResult[]>([]);
+  const [latestResult, setLatestResultState] = useState<QuizResult | null>(() =>
+    getLatestQuizResult()
+  );
+
+  const refreshQuizHistory = async () => {
+    const items = await fetchQuizHistory();
+    setQuizHistory(items);
+  };
 
   useEffect(() => {
     if (isSupabaseConfigured && supabase) {
-      supabase.auth
-        .getSession()
-        .then(({ data }) => {
-          if (data.session?.user) {
-            const mapped = mapSupabaseUser(data.session.user);
-            setUser(mapped);
-            setToken(data.session.access_token);
-            setAuthStorage(data.session.access_token, mapped);
-          }
-        })
-        .finally(() => setLoading(false));
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          const meta = data.session.user.user_metadata || {};
+          const mapped: StudentUser = {
+            id: data.session.user.id,
+            fullName: String(meta.full_name || data.session.user.email?.split('@')[0] || 'Student'),
+            email: data.session.user.email || '',
+            currentClass: (meta.current_class as StudentUser['currentClass']) || 'CLASS_12',
+            mobile: meta.mobile ? String(meta.mobile) : undefined,
+            createdAt: data.session.user.created_at || new Date().toISOString(),
+          };
+          setUser(mapped);
+          saveSession({ token: data.session.access_token, user: mapped });
+        }
+      });
 
       const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
         if (session?.user) {
-          const mapped = mapSupabaseUser(session.user);
+          const meta = session.user.user_metadata || {};
+          const mapped: StudentUser = {
+            id: session.user.id,
+            fullName: String(meta.full_name || session.user.email?.split('@')[0] || 'Student'),
+            email: session.user.email || '',
+            currentClass: (meta.current_class as StudentUser['currentClass']) || 'CLASS_12',
+            mobile: meta.mobile ? String(meta.mobile) : undefined,
+            createdAt: session.user.created_at || new Date().toISOString(),
+          };
           setUser(mapped);
-          setToken(session.access_token);
-          setAuthStorage(session.access_token, mapped);
-        } else {
-          setUser(null);
-          setToken(null);
-          clearAuthStorage();
+          saveSession({ token: session.access_token, user: mapped });
         }
       });
 
       return () => sub.subscription.unsubscribe();
     }
+  }, []);
 
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    api
-      .me()
-      .then((me) => {
-        setUser(me);
-        setAuthStorage(token, me);
-      })
-      .catch(() => {
-        clearAuthStorage();
-        setToken(null);
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
-  }, [token]);
+  useEffect(() => {
+    refreshQuizHistory();
+  }, [user]);
 
-  const login = async (email: string, password: string) => {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(error.message);
-      if (data.user && data.session) {
-        const mapped = mapSupabaseUser(data.user);
-        setAuthStorage(data.session.access_token, mapped);
-        setToken(data.session.access_token);
-        setUser(mapped);
-      }
-      return;
-    }
-
-    const res = await api.login({ email, password });
-    setAuthStorage(res.token, res.user);
-    setToken(res.token);
-    setUser(res.user);
+  const login = async (payload: LoginPayload) => {
+    const auth = await loginStudent(payload);
+    setUser(auth.user);
+    await refreshQuizHistory();
+    return auth.user;
   };
 
-  const register = async (payload: {
-    fullName: string;
-    email: string;
-    password: string;
-    mobile?: string;
-    currentClass: 'CLASS_10' | 'CLASS_12' | 'PASSED';
-  }) => {
-    if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.auth.signUp({
-        email: payload.email,
-        password: payload.password,
-        options: {
-          data: {
-            full_name: payload.fullName,
-            mobile: payload.mobile || null,
-            current_class: payload.currentClass,
-          },
-        },
-      });
-      if (error) throw new Error(error.message);
-      if (data.user) {
-        await supabase.from('profiles').upsert({
-          id: data.user.id,
-          full_name: payload.fullName,
-          email: payload.email,
-          mobile: payload.mobile || null,
-          current_class: payload.currentClass,
-        });
-        if (data.session) {
-          const mapped = mapSupabaseUser(data.user);
-          setAuthStorage(data.session.access_token, mapped);
-          setToken(data.session.access_token);
-          setUser(mapped);
-        } else {
-          throw new Error('Account created! Please check your email to confirm before signing in.');
-        }
-      }
-      return;
-    }
-
-    const res = await api.register(payload);
-    setAuthStorage(res.token, res.user);
-    setToken(res.token);
-    setUser(res.user);
+  const register = async (payload: RegisterPayload) => {
+    const auth = await registerStudent(payload);
+    setUser(auth.user);
+    await refreshQuizHistory();
+    return auth.user;
   };
 
   const logout = () => {
-    if (isSupabaseConfigured && supabase) {
-      void supabase.auth.signOut();
-    }
-    clearAuthStorage();
-    setToken(null);
+    clearSession();
     setUser(null);
   };
 
+  const setLatestResult = (result: QuizResult) => {
+    setLatestResultState(result);
+    setQuizHistory((prev) => [result, ...prev.filter((r) => r.id !== result.id)]);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        quizHistory,
+        latestResult,
+        login,
+        register,
+        logout,
+        refreshQuizHistory,
+        setLatestResult,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
-export function useAuth() {
+export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
 }

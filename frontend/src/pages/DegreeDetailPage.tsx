@@ -1,119 +1,162 @@
-import { ArrowLeft, BookOpen, CheckCircle2, Clock, IndianRupee } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api } from '../lib/api';
-import type { Degree } from '../types/api';
+import { ArrowLeft, ArrowRight, Building2, FileCheck2 } from 'lucide-react';
+import { fetchDegreeBySlug } from '../lib/api';
+import { DEGREES } from '../lib/mockData';
+import { formatINRRange } from '../lib/quizEngine';
+import { Degree } from '../types/api';
 
 export function DegreeDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [degree, setDegree] = useState<Degree | null>(null);
+  const [degree, setDegree] = useState<Degree | null>(() =>
+    DEGREES.find((d) => d.slug === slug) || null
+  );
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!slug) return;
-    setLoading(true);
-    api
-      .getDegreeBySlug(slug)
-      .then(setDegree)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Degree not found'))
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+    fetchDegreeBySlug(slug)
+      .then((d) => setDegree(d))
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) {
+  if (loading && !degree) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12">
-        <div className="bg-card h-64 animate-pulse rounded-3xl" />
+      <div className="ss-panel p-10 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
+        Loading degree details...
       </div>
     );
   }
 
-  if (error || !degree) {
+  if (!degree) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <p className="text-lg font-bold text-accent">{error || 'Degree not found'}</p>
-        <Link to="/degrees" className="mt-4 inline-block text-sm font-semibold text-mood-2 underline">
-          Back to Degrees
+      <div className="max-w-2xl mx-auto ss-panel p-10 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold">Degree Not Found</h1>
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+          The programme you requested is not in our current directory.
+        </p>
+        <Link to="/degrees" className="ss-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <span>Back to Degrees</span>
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div className="max-w-4xl mx-auto space-y-8">
       <Link
         to="/degrees"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-secondary hover:text-accent"
+        className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+        style={{ color: 'var(--text-muted)' }}
       >
-        <ArrowLeft className="h-4 w-4" />
-        All Degrees
+        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+        <span>Back to Degrees Explorer</span>
       </Link>
 
-      <div className="bg-card mt-5 rounded-3xl p-6 sm:p-10">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-[#131D47] px-3 py-1 text-xs font-bold text-white">
-            {degree.stream}
-          </span>
-          {degree.category && (
-            <span className="rounded-lg bg-muted-surface px-3 py-1 text-xs font-semibold text-mood-2">
-              {degree.category}
+      <section className="ss-panel p-7 sm:p-10 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+            {degree.stream} · {degree.category} · {degree.duration}
+          </p>
+          {degree.isNiche && (
+            <span
+              className="px-2.5 py-1 rounded-lg text-xs font-semibold"
+              style={{ backgroundColor: 'var(--surface-tint-accent)', color: 'var(--text)' }}
+            >
+              Emerging Track
             </span>
           )}
         </div>
 
-        <h1 className="mt-4 text-3xl font-extrabold text-mood-2">{degree.name}</h1>
-        {degree.description && (
-          <p className="mt-3 text-base leading-relaxed text-secondary">{degree.description}</p>
-        )}
+        <h1 className="font-display text-3xl sm:text-4xl font-bold" style={{ color: 'var(--primary)' }}>
+          {degree.name}
+        </h1>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl bg-mood-1 p-4 border border-[var(--border-subtle)]">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-secondary">
-              <Clock className="h-3.5 w-3.5 text-accent" /> Duration
+        <p className="text-base leading-relaxed" style={{ color: 'var(--text)' }}>
+          {degree.fullDescription}
+        </p>
+
+        {/* Key Specs Grid */}
+        <div
+          className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6"
+          style={{ borderTop: '1px solid var(--border-hairline)' }}
+        >
+          <div className="space-y-1">
+            <p className="text-xs font-semibold" style={{ color: 'var(--text-subtle)' }}>
+              Duration
             </p>
-            <p className="mt-1 text-lg font-extrabold text-mood-2">{degree.duration}</p>
+            <p className="text-base font-bold">{degree.duration}</p>
           </div>
-          <div className="rounded-2xl bg-mood-1 p-4 border border-[var(--border-subtle)]">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-secondary">
-              <IndianRupee className="h-3.5 w-3.5 text-accent" /> Expected Salary
+          <div className="space-y-1">
+            <p className="text-xs font-semibold" style={{ color: 'var(--text-subtle)' }}>
+              Salary Range (INR)
             </p>
-            <p className="mt-1 text-lg font-extrabold text-mood-2">
-              {degree.minSalary ? `₹${(degree.minSalary / 100000).toFixed(1)}L` : '—'} –{' '}
-              {degree.maxSalary ? `₹${(degree.maxSalary / 100000).toFixed(1)}L` : '—'}
+            <p className="text-base font-bold tabular-nums">
+              {formatINRRange(degree.minSalary, degree.maxSalary)}
             </p>
           </div>
-          <div className="rounded-2xl bg-mood-1 p-4 border border-[var(--border-subtle)]">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-secondary">
-              <BookOpen className="h-3.5 w-3.5 text-accent" /> Entrance Exams
+          <div className="space-y-1">
+            <p className="text-xs font-semibold" style={{ color: 'var(--text-subtle)' }}>
+              Entrance Exams
             </p>
-            <p className="mt-1 text-sm font-bold text-mood-2">
-              {degree.entranceExams || 'Merit / CUET'}
-            </p>
+            <p className="text-base font-bold">{degree.entranceExams.join(', ')}</p>
           </div>
         </div>
+      </section>
 
-        {degree.eligibility && (
-          <div className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-mood-1 p-5">
-            <h2 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-mood-2">
-              <CheckCircle2 className="h-4 w-4 text-accent" />
-              Eligibility Criteria
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-secondary">{degree.eligibility}</p>
-          </div>
-        )}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section className="ss-card p-6 sm:p-7 space-y-3">
+          <h2 className="font-display text-xl font-bold">Eligibility Criteria</h2>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            {degree.eligibility}
+          </p>
+        </section>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/colleges" className="btn-accent rounded-xl px-5 py-2.5 text-sm font-bold">
-            Find Colleges Offering This Stream
-          </Link>
-          <Link
-            to="/exams"
-            className="rounded-xl border border-[var(--border-subtle)] bg-card px-5 py-2.5 text-sm font-bold text-mood-2 hover:bg-muted-surface"
-          >
-            Check Entrance Exams
-          </Link>
-        </div>
+        <section className="ss-card p-6 sm:p-7 space-y-3">
+          <h2 className="font-display text-xl font-bold">Top Career Roles</h2>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            {degree.topCareerRoles.join(' · ')}
+          </p>
+        </section>
       </div>
+
+      {/* Links to Colleges & Exams */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <Link
+          to="/colleges"
+          className="ss-card p-6 flex items-center justify-between gap-4 transition-transform duration-150 hover:-translate-y-0.5"
+          style={{ backgroundColor: 'var(--surface-tint-primary)' }}
+        >
+          <div className="space-y-1">
+            <p className="font-display text-lg font-bold">Browse Eligible Colleges</p>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              Filter government &amp; autonomous institutions offering {degree.stream.toLowerCase()} programmes
+            </p>
+          </div>
+          <Building2 className="w-6 h-6 shrink-0" aria-hidden="true" />
+        </Link>
+
+        <Link
+          to="/exams"
+          className="ss-card p-6 flex items-center justify-between gap-4 transition-transform duration-150 hover:-translate-y-0.5"
+          style={{ backgroundColor: 'var(--surface-tint-accent)' }}
+        >
+          <div className="space-y-1">
+            <p className="font-display text-lg font-bold">Explore Entrance Exams</p>
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              Check dates &amp; portals for {degree.entranceExams[0]} and backups
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1 shrink-0">
+            <FileCheck2 className="w-6 h-6" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </div>
+        </Link>
+      </section>
     </div>
   );
 }

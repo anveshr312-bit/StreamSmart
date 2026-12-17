@@ -1,93 +1,193 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Color Palette Design (2 Mood + 1 Accent):
- * MOOD: Color 1 (#F7F8FC Warm Alabaster) + Color 2 (#131D47 Deep Scholarly Indigo)
- * ACCENT: Color 3 (#FF5A36 Electric Coral-Vermilion) — <15% usage (CTAs, active badges, key highlights)
+ * Fibonacci Color Palette (HSB/HSV) — Base Hue H = 234
+ *
+ * Light Mode:
+ *   Primary:    HSB(234, 55, 89)  -> #6673E3
+ *   Text:       HSB(234, 55, 5)   -> #06070D
+ *   Background: HSB(234, 5, 100)  -> #F2F4FF
+ *   Accent:     HSB(18, 55, 89)   -> #E38C66
+ *
+ * Dark Mode (same Hue H = 234, Fibonacci inversion):
+ *   Primary:    HSB(234, 55, 89)  -> #6673E3
+ *   Text:       HSB(234, 5, 100)  -> #F2F4FF
+ *   Background: HSB(234, 55, 5)   -> #06070D
+ *   Accent:     HSB(18, 55, 89)   -> #E38C66
  */
 :root {
-  --color-1-mood: #F7F8FC;
-  --color-2-mood: #131D47;
-  --color-3-accent-personality: #FF5A36;
+  --primary: #6673E3;
+  --text: #06070D;
+  --background: #F2F4FF;
+  --accent: #E38C66;
 
-  --surface-card: #FFFFFF;
-  --surface-muted: #EEF1F8;
-  --text-primary: #131D47;
-  --text-secondary: #475569;
-  --border-subtle: rgba(19, 29, 71, 0.1);
+  --on-primary: #06070D;
+  --on-accent: #06070D;
+  --inverted-bg: #06070D;
+  --inverted-text: #F2F4FF;
+
+  --canvas: color-mix(in srgb, var(--text) 7%, var(--background));
+  --workspace-bg: color-mix(in srgb, var(--background) 35%, white);
+  --surface: color-mix(in srgb, var(--background) 78%, white);
+  --surface-elevated: color-mix(in srgb, var(--background) 42%, white);
+  --surface-tint-primary: color-mix(in srgb, var(--primary) 12%, var(--background));
+  --surface-tint-accent: color-mix(in srgb, var(--accent) 16%, var(--background));
+  --surface-tint-soft: color-mix(in srgb, var(--text) 5%, var(--background));
+  --text-muted: color-mix(in srgb, var(--text) 62%, var(--background));
+  --text-subtle: color-mix(in srgb, var(--text) 46%, var(--background));
+  --border-hairline: color-mix(in srgb, var(--text) 10%, transparent);
+  --border-strong: color-mix(in srgb, var(--primary) 42%, transparent);
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --color-1-mood: #0B1120;
-  --color-2-mood: #E2E8F0;
-  --color-3-accent-personality: #FF5A36;
+.dark {
+  --primary: #6673E3;
+  --text: #F2F4FF;
+  --background: #06070D;
+  --accent: #E38C66;
 
-  --surface-card: #131C31;
-  --surface-muted: #1B2742;
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --border-subtle: rgba(226, 232, 240, 0.12);
+  --on-primary: #06070D;
+  --on-accent: #06070D;
+  --inverted-bg: color-mix(in srgb, var(--primary) 18%, var(--background));
+  --inverted-text: #F2F4FF;
+
+  --canvas: #06070D;
+  --workspace-bg: color-mix(in srgb, var(--primary) 7%, var(--background));
+  --surface: color-mix(in srgb, var(--primary) 10%, var(--background));
+  --surface-elevated: color-mix(in srgb, var(--primary) 12%, var(--background));
+  --surface-tint-primary: color-mix(in srgb, var(--primary) 18%, var(--background));
+  --surface-tint-accent: color-mix(in srgb, var(--accent) 16%, var(--background));
+  --surface-tint-soft: color-mix(in srgb, var(--text) 7%, var(--background));
+  --text-muted: color-mix(in srgb, var(--text) 72%, var(--background));
+  --text-subtle: color-mix(in srgb, var(--text) 54%, var(--background));
+  --border-hairline: color-mix(in srgb, var(--text) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--primary) 55%, transparent);
+
+  color-scheme: dark;
 }
 
-body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background-color: var(--color-1-mood);
-  color: var(--text-primary);
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--text);
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    font-family: var(--font-sans);
+  }
+
+  select option {
+    background-color: var(--surface-elevated);
+    color: var(--text);
+  }
 }
 
-.font-serif-display {
-  font-family: 'Instrument Serif', Georgia, serif;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.bg-mood-1 {
-  background-color: var(--color-1-mood);
+.ss-workspace-panel {
+  background-color: var(--workspace-bg);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1.75rem;
 }
 
-.bg-mood-2 {
-  background-color: #131D47;
-  color: #F7F8FC;
+.ss-card {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1.25rem;
 }
 
-.bg-card {
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-subtle);
+.ss-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 1.5rem;
 }
 
-.bg-muted-surface {
-  background-color: var(--surface-muted);
+.ss-btn-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  border-radius: 0.875rem;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
 }
 
-.text-mood-2 {
-  color: var(--text-primary);
-}
-
-.text-secondary {
-  color: var(--text-secondary);
-}
-
-.btn-accent {
-  background-color: var(--color-3-accent-personality);
-  color: #FFFFFF;
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.btn-accent:hover {
-  filter: brightness(1.06);
+.ss-btn-primary:hover {
+  opacity: 0.92;
   transform: translateY(-1px);
 }
 
-.text-accent {
-  color: var(--color-3-accent-personality);
+.ss-btn-primary:active {
+  transform: translateY(0);
 }
 
-.border-accent {
-  border-color: var(--color-3-accent-personality);
+.ss-btn-accent {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  border-radius: 0.875rem;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
 }
 
-.bg-accent-soft {
-  background-color: rgba(255, 90, 54, 0.1);
-  color: var(--color-3-accent-personality);
+.ss-btn-accent:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.ss-btn-ghost {
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-hairline);
+  font-weight: 600;
+  border-radius: 0.875rem;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.ss-btn-ghost:hover {
+  background-color: var(--surface-tint-soft);
+  border-color: var(--border-strong);
+}
+
+.ss-input {
+  background-color: var(--surface-elevated);
+  color: var(--text);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.875rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ss-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.ss-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

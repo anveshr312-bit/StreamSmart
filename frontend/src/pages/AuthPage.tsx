@@ -1,177 +1,258 @@
-import { ArrowRight, Compass } from 'lucide-react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { StudentClass } from '../types/api';
 
-export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
-  const { login, register } = useAuth();
+interface AuthPageProps {
+  mode: 'login' | 'register';
+}
+
+export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate();
+  const { login, register } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [currentClass, setCurrentClass] = useState<StudentClass>('CLASS_12');
   const [mobile, setMobile] = useState('');
-  const [currentClass, setCurrentClass] = useState<'CLASS_10' | 'CLASS_12' | 'PASSED'>('CLASS_12');
-  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const isRegister = mode === 'register';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setError('');
+
+    if (isRegister && !fullName.trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      if (mode === 'login') {
-        await login(email, password);
+      if (isRegister) {
+        await register({
+          fullName,
+          email,
+          password,
+          currentClass,
+          mobile,
+        });
       } else {
-        await register({ fullName, email, password, mobile: mobile || undefined, currentClass });
+        await login({ email, password });
       }
       navigate('/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed');
+      setError(err instanceof Error ? err.message : 'Authentication failed. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
+  const fillDemoCredentials = () => {
+    setEmail('aarav@student.in');
+    setPassword('password123');
+    setError('');
+  };
+
   return (
-    <div className="mx-auto flex max-w-5xl items-center justify-center px-4 py-14 sm:px-6">
-      <div className="bg-card grid w-full overflow-hidden rounded-3xl shadow-xl md:grid-cols-12">
-        <div className="bg-mood-2 flex flex-col justify-between p-8 md:col-span-5">
-          <div>
-            <div className="flex items-center gap-2 font-extrabold text-white">
-              <Compass className="h-5 w-5 text-[#FF5A36]" />
-              <span>StreamSmart</span>
-            </div>
-            <h2 className="mt-6 text-2xl font-extrabold text-white">
-              {mode === 'login' ? 'Welcome back, student.' : 'Start your career plan.'}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              Save your ML quiz results, track stream readiness, and download personalized PDF
-              career guides.
-            </p>
-          </div>
-          <p className="mt-8 text-xs text-slate-400">
-            Class 10th &amp; 12th Career Guidance Platform
+    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch py-4">
+      {/* Editorial Guidance Panel matching workspace aesthetic */}
+      <section
+        className="lg:col-span-5 rounded-3xl p-7 sm:p-9 flex flex-col justify-between gap-8"
+        style={{
+          backgroundColor: 'var(--surface-tint-primary)',
+          border: '1px solid var(--border-hairline)',
+        }}
+      >
+        <div className="space-y-4">
+          <p className="text-xs font-semibold tracking-wide" style={{ color: 'var(--text-muted)' }}>
+            Student Portal
+          </p>
+          <h1 className="font-display text-3xl font-bold leading-tight" style={{ color: 'var(--text)' }}>
+            {isRegister ? 'Create your StreamSmart profile' : 'Welcome back to StreamSmart'}
+          </h1>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            Save your aptitude quiz history, track matching degrees and scholarships, and download your personalised career roadmap PDF anytime.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-8 md:col-span-7">
-          <h1 className="text-2xl font-extrabold text-mood-2">
-            {mode === 'login' ? 'Sign in to StreamSmart' : 'Create Student Account'}
-          </h1>
+        <ul className="space-y-3 text-sm">
+          {[
+            'Save unlimited Class 10th & 12th quiz assessments',
+            'Download personalised PDF Career Guides',
+            'Access verified Central & State college shortlists',
+          ].map((point) => (
+            <li key={point} className="flex items-start gap-2.5">
+              <span
+                className="w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0 mt-0.5"
+                style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+              >
+                <Check className="w-3 h-3" aria-hidden="true" />
+              </span>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
 
-          {error && (
-            <div className="bg-accent-soft mt-4 rounded-xl px-4 py-2.5 text-xs font-semibold">
-              {error}
+        {!isRegister && (
+          <div
+            className="pt-5 space-y-2"
+            style={{ borderTop: '1px solid var(--border-hairline)' }}
+          >
+            <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+              Quick Preview Account
+            </p>
+            <p className="text-xs" style={{ color: 'var(--text-subtle)' }}>
+              aarav@student.in · password123
+            </p>
+            <button
+              type="button"
+              onClick={fillDemoCredentials}
+              className="text-xs font-semibold underline cursor-pointer"
+              style={{ color: 'var(--primary)' }}
+            >
+              Fill demo student credentials
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Form Panel */}
+      <section className="lg:col-span-7 ss-panel p-7 sm:p-10">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h2 className="font-display text-2xl font-bold" style={{ color: 'var(--primary)' }}>
+            {isRegister ? 'Register Student Account' : 'Sign in'}
+          </h2>
+          <Link
+            to={isRegister ? '/login' : '/register'}
+            className="text-xs font-semibold hover:underline"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {isRegister ? 'Already registered? Sign in' : 'New student? Register'}
+          </Link>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {isRegister && (
+            <div className="space-y-1.5">
+              <label htmlFor="auth-fullname" className="block text-sm font-semibold">
+                Full Name
+              </label>
+              <input
+                id="auth-fullname"
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g. Ananya Deshmukh"
+                className="ss-input w-full px-4 py-3 text-sm"
+              />
             </div>
           )}
 
-          <div className="mt-6 space-y-4">
-            {mode === 'register' && (
-              <div>
-                <label className="block text-xs font-bold uppercase text-secondary">Full Name</label>
+          <div className="space-y-1.5">
+            <label htmlFor="auth-email" className="block text-sm font-semibold">
+              Email Address
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="student@example.in"
+              className="ss-input w-full px-4 py-3 text-sm"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="auth-password" className="block text-sm font-semibold">
+              Password
+            </label>
+            <input
+              id="auth-password"
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimum 6 characters"
+              className="ss-input w-full px-4 py-3 text-sm"
+            />
+          </div>
+
+          {isRegister && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label htmlFor="auth-class" className="block text-sm font-semibold">
+                  Current Class
+                </label>
+                <select
+                  id="auth-class"
+                  value={currentClass}
+                  onChange={(e) => setCurrentClass(e.target.value as StudentClass)}
+                  className="ss-input w-full px-4 py-3 text-sm cursor-pointer"
+                >
+                  <option value="CLASS_10">Class 10th</option>
+                  <option value="CLASS_12">Class 12th</option>
+                  <option value="PASSED">Class 12th Passed</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="auth-mobile" className="block text-sm font-semibold">
+                  Mobile Number <span style={{ color: 'var(--text-subtle)' }}>(Optional)</span>
+                </label>
                 <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Aarav Sharma"
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-mood-1 px-3.5 py-2.5 text-sm text-mood-2 outline-none focus:border-[#FF5A36]"
+                  id="auth-mobile"
+                  type="tel"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  placeholder="10-digit mobile"
+                  className="ss-input w-full px-4 py-3 text-sm"
                 />
               </div>
-            )}
-
-            <div>
-              <label className="block text-xs font-bold uppercase text-secondary">Email</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="student@example.com"
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-mood-1 px-3.5 py-2.5 text-sm text-mood-2 outline-none focus:border-[#FF5A36]"
-              />
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-bold uppercase text-secondary">Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-mood-1 px-3.5 py-2.5 text-sm text-mood-2 outline-none focus:border-[#FF5A36]"
-              />
-            </div>
-
-            {mode === 'register' && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-bold uppercase text-secondary">
-                    Current Class
-                  </label>
-                  <select
-                    value={currentClass}
-                    onChange={(e) =>
-                      setCurrentClass(e.target.value as 'CLASS_10' | 'CLASS_12' | 'PASSED')
-                    }
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-mood-1 px-3.5 py-2.5 text-sm text-mood-2 outline-none focus:border-[#FF5A36]"
-                  >
-                    <option value="CLASS_10">Class 10th</option>
-                    <option value="CLASS_12">Class 12th</option>
-                    <option value="PASSED">12th Passed</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase text-secondary">
-                    Mobile (Optional)
-                  </label>
-                  <input
-                    type="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    placeholder="9876543210"
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-mood-1 px-3.5 py-2.5 text-sm text-mood-2 outline-none focus:border-[#FF5A36]"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+          {error && (
+            <p
+              role="alert"
+              className="text-sm font-medium px-4 py-3 rounded-xl"
+              style={{ backgroundColor: 'var(--surface-tint-accent)', color: 'var(--text)' }}
+            >
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={submitting}
-            className="btn-accent mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold disabled:opacity-50"
+            className="ss-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm cursor-pointer disabled:opacity-60 mt-2"
           >
-            {submitting
-              ? 'Please wait...'
-              : mode === 'login'
-              ? 'Sign In'
-              : 'Create Account'}
-            <ArrowRight className="h-4 w-4" />
+            <span>
+              {submitting
+                ? 'Please wait...'
+                : isRegister
+                  ? 'Create Student Account'
+                  : 'Sign in to Dashboard'}
+            </span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
-
-          <p className="mt-5 text-center text-xs text-secondary">
-            {mode === 'login' ? (
-              <>
-                New to StreamSmart?{' '}
-                <Link to="/register" className="font-bold text-accent hover:underline">
-                  Create an account
-                </Link>
-              </>
-            ) : (
-              <>
-                Already registered?{' '}
-                <Link to="/login" className="font-bold text-accent hover:underline">
-                  Sign in
-                </Link>
-              </>
-            )}
-          </p>
         </form>
-      </div>
+      </section>
     </div>
   );
 }
